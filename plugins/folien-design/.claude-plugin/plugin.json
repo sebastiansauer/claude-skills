@@ -1,0 +1,10 @@
+{
+  "name": "folien-design",
+  "description": "Gestaltungsregeln, Theme und Folientypen für Quarto/RevealJS-Folien",
+  "author": {
+    "name": "Sebastian Sauer",
+    "url": "https://github.com/sebastiansauer"
+  },
+  "repository": "https://github.com/sebastiansauer/claude-skills",
+  "license": "MIT AND OFL-1.1"
+}

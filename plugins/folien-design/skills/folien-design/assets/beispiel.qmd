@@ -1,0 +1,109 @@
+---
+title: "Folien gestalten"
+subtitle: "Musterdeck zum Skill folien-design"
+author: "Name"
+lang: de
+format:
+  revealjs:
+    theme: [default, folien-theme.scss, folien-typen.scss]
+    css: folien-fonts.css
+    width: 1280
+    height: 720
+    slide-number: true
+    footer: "Folien gestalten"
+    fig-width: 10
+    fig-height: 4.6
+    fig-format: png
+    fig-dpi: 200
+execute:
+  echo: false
+  warning: false
+---
+
+# Abschnittsfolie {.center footer=false}
+
+Ein Satz, worum es jetzt geht.
+
+## Eine Folie trägt eine Aussage {.aussage}
+
+Alles andere kommt auf die nächste Folie oder in die Notizen.
+
+## Schwerere Autos fahren weniger weit
+
+```{r}
+#| fig-alt: "Streudiagramm: Mit dem Gewicht der Autos sinkt die Reichweite."
+library(ggplot2)
+ggplot(mtcars, aes(wt * 0.4536, mpg)) +
+  geom_point(color = "#4D4D4D", size = 3) +
+  geom_smooth(method = "lm", formula = y ~ x, color = "#0072B2",
+              fill = "#0072B2", alpha = 0.2, linewidth = 1.2) +
+  labs(x = "Gewicht (Tonnen)", y = NULL, subtitle = "Reichweite (Meilen pro Gallone)") +
+  theme_minimal(base_size = 19) +
+  theme(panel.grid = element_blank(), plot.title.position = "plot")
+```
+
+::: {.quelle}
+Daten: mtcars, n = 32
+:::
+
+## Das Modell trifft die meisten Autos gut {.nostretch}
+
+:::: {.bild-text}
+::: {.bild}
+```{r}
+#| fig-width: 4.4
+#| fig-height: 4.6
+#| fig-alt: "Streudiagramm: Vorhergesagte und beobachtete Reichweite liegen nahe an der Diagonalen."
+d <- data.frame(beob = mtcars$mpg, vorh = fitted(lm(mpg ~ wt + hp, data = mtcars)))
+ggplot(d, aes(vorh, beob)) +
+  geom_abline(color = "#0072B2", linewidth = 1.2) +
+  geom_point(color = "#4D4D4D", size = 3) +
+  scale_x_continuous(breaks = c(10, 20, 30)) +
+  scale_y_continuous(breaks = c(10, 20, 30)) +
+  coord_equal(xlim = c(8, 34), ylim = c(8, 34)) +
+  labs(x = "Vorhergesagt", y = NULL, subtitle = "Beobachtet (Meilen pro Gallone)") +
+  theme_minimal(base_size = 17) +
+  theme(panel.grid = element_blank(), plot.title.position = "plot")
+```
+:::
+::: {.text}
+- Auf der Linie: Vorhersage stimmt genau
+- Darüber: Auto fährt **weiter** als erwartet
+- Drei Autos liegen deutlich darüber
+:::
+::::
+
+## Fast die Hälfte der Autos hat acht Zylinder
+
+::: {.zahl}
+14 von 32
+:::
+
+Die Zahl steht groß, die Einordnung in einem Satz darunter.
+
+## Modell und Wirklichkeit sind zweierlei
+
+:::: {.vergleich}
+::: {.seite}
+**Kleine Welt**
+
+- Annahmen sind bekannt
+- Rechnen genügt
+:::
+::: {.seite}
+**Große Welt**
+
+- Annahmen sind unsicher
+- Daten entscheiden mit
+:::
+::::
+
+## Drei Punkte reichen meist
+
+- Kurze Stichworte statt ganzer Absätze
+- Gleiche Satzform in allen Punkten
+- Das **Wichtige** ist fett, der Rest nicht
+
+## Was würden Sie erwarten? {.frage}
+
+Zwei Minuten zu zweit, dann sammeln wir.

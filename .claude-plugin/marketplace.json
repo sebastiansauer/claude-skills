@@ -1,0 +1,32 @@
+{
+  "name": "sebastiansauer-skills",
+  "owner": {
+    "name": "Sebastian Sauer",
+    "url": "https://github.com/sebastiansauer"
+  },
+  "metadata": {
+    "description": "Claude-Skills für Quarto-Bücher, Folien und ggplot2-Diagramme (deutsch)"
+  },
+  "plugins": [
+    {
+      "name": "folien-design",
+      "source": "./plugins/folien-design",
+      "description": "Gestaltungsregeln, Theme und Folientypen für Quarto/RevealJS-Folien"
+    },
+    {
+      "name": "ggplot-diagramme",
+      "source": "./plugins/ggplot-diagramme",
+      "description": "Regeln und Code für klare, reproduzierbare ggplot2-Diagramme in HTML, PDF und Folien"
+    },
+    {
+      "name": "quarto-slides",
+      "source": "./plugins/quarto-slides",
+      "description": "RevealJS-Foliendecks aus Kapiteln eines Quarto-Buchs erstellen, aktualisieren und auf Überlauf prüfen"
+    },
+    {
+      "name": "textlayout-ueberarbeitung",
+      "source": "./plugins/textlayout-ueberarbeitung",
+      "description": "Mikrotypografie und Layout in deutschsprachigen Quarto-Büchern für HTML, PDF und Typst"
+    }
+  ]
+}

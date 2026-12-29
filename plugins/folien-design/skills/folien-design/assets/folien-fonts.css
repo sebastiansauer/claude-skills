@@ -1,0 +1,29 @@
+/* StartBayes Sans (Source Sans 3 mit Kerning), Lizenz: fonts/OFL.txt */
+@font-face {
+  font-family: StartBayesSans;
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  src: url("fonts/StartBayesSans-Regular.woff2") format("woff2");
+}
+@font-face {
+  font-family: StartBayesSans;
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+  src: url("fonts/StartBayesSans-Italic.woff2") format("woff2");
+}
+@font-face {
+  font-family: StartBayesSans;
+  font-weight: 600 700;
+  font-style: normal;
+  font-display: swap;
+  src: url("fonts/StartBayesSans-Semibold.woff2") format("woff2");
+}
+@font-face {
+  font-family: StartBayesSans;
+  font-weight: 600 700;
+  font-style: italic;
+  font-display: swap;
+  src: url("fonts/StartBayesSans-SemiboldItalic.woff2") format("woff2");
+}

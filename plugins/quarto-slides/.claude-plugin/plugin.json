@@ -1,0 +1,10 @@
+{
+  "name": "quarto-slides",
+  "description": "RevealJS-Foliendecks aus Kapiteln eines Quarto-Buchs erstellen, aktualisieren und auf Überlauf prüfen",
+  "author": {
+    "name": "Sebastian Sauer",
+    "url": "https://github.com/sebastiansauer"
+  },
+  "repository": "https://github.com/sebastiansauer/claude-skills",
+  "license": "MIT"
+}

@@ -1,0 +1,10 @@
+{
+  "name": "textlayout-ueberarbeitung",
+  "description": "Mikrotypografie und Layout in deutschsprachigen Quarto-Büchern für HTML, PDF und Typst",
+  "author": {
+    "name": "Sebastian Sauer",
+    "url": "https://github.com/sebastiansauer"
+  },
+  "repository": "https://github.com/sebastiansauer/claude-skills",
+  "license": "MIT"
+}

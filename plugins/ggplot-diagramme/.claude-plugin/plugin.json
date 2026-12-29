@@ -1,0 +1,10 @@
+{
+  "name": "ggplot-diagramme",
+  "description": "Regeln und Code für klare, reproduzierbare ggplot2-Diagramme in HTML, PDF und Folien",
+  "author": {
+    "name": "Sebastian Sauer",
+    "url": "https://github.com/sebastiansauer"
+  },
+  "repository": "https://github.com/sebastiansauer/claude-skills",
+  "license": "MIT"
+}
