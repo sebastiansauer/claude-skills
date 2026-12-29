@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Detect RevealJS slides whose content overflows the configured slide size.
+"""Detect RevealJS slides whose content overflows the configured slide size
+or whose images/diagrams are not displayed.
 
 Drives a headless Chrome instance via the Chrome DevTools Protocol (no
 Selenium/Playwright dependency beyond `websocket-client` + `requests`).
@@ -26,6 +27,16 @@ For each rendered <chapter>.html in a slides directory it:
      (content "flows over" at the bottom) or whose scrollWidth exceeds the
      configured width (e.g. a long formula running off the right edge —
      easy to miss by eye since it just disappears past the slide boundary)
+  6. reports images and diagrams that are not displayed: file missing or not
+     loadable, rendered with (almost) zero size (typically an .r-stretch image
+     on a slide that is too full), Mermaid blocks without an SVG or with a
+     syntax error, figures embedded as PDF, missing background images and logo.
+     This also has to happen per slide after navigating, because Reveal only
+     loads images (data-src) once their slide comes near. It cannot see
+     whether a loaded image has the right CONTENT (blank plot, cut-off labels).
+
+Exit code: 0 = no findings, 1 = overflow, missing image or a file that could
+not be checked.
 
 Usage:
     python check_overflow.py <slides_dir> [file1.html file2.html ...]
@@ -163,6 +174,80 @@ def check_file(slides_dir, fname):
     }
   });
   var results = [];
+  var images = [];
+  var nImages = 0;
+  // Loads the URL separately: more reliable than naturalWidth, which can be 0
+  // for intact SVG files without an intrinsic size.
+  var probed = {};
+  function probe(url) {
+    if (!probed[url]) probed[url] = new Promise(function(resolve){
+      var im = new Image();
+      var t = setTimeout(function(){ resolve('timeout'); }, 8000);
+      im.onload = function(){ clearTimeout(t); resolve('ok'); };
+      im.onerror = function(){ clearTimeout(t); resolve('error'); };
+      im.src = url;
+    });
+    return probed[url];
+  }
+  function short(url) {
+    if (url.indexOf('data:') === 0) return url.slice(0, 40) + '...';
+    try { return decodeURI(url).split('/').slice(-3).join('/'); } catch (e) { return url; }
+  }
+  // Deliberately hidden: speaker notes and inactive tabs
+  function skip(el) {
+    return el.closest('aside.notes') || el.closest('.tab-pane:not(.active), [role="tabpanel"][aria-hidden="true"], [role="tabpanel"][hidden]');
+  }
+  function tooSmall(el) {
+    var r = el.getBoundingClientRect();
+    return r.width < 3 || r.height < 3;
+  }
+  async function checkImg(el) {
+    var url = el.currentSrc || el.src || el.getAttribute('data-src');
+    if (!url) return {src: '(no src)', problem: 'no image source'};
+    var state = await probe(new URL(url, document.baseURI).href);
+    if (state !== 'ok') return {src: short(url), problem: state === 'timeout' ? 'timeout while loading' : 'file missing or not loadable'};
+    // The slide's own <img> may still need a moment for its layout
+    for (var i = 0; i < 20 && tooSmall(el); i++) await new Promise(function(r){ setTimeout(r, 50); });
+    if (tooSmall(el)) return {src: short(url), problem: 'loaded, but displayed with zero size'};
+    return null;
+  }
+  async function checkSlideImages(slide) {
+    var found = [];
+    var els = Array.from(slide.querySelectorAll('img')).filter(function(e){ return !skip(e); });
+    nImages += els.length;
+    (await Promise.all(els.map(checkImg))).forEach(function(p){ if (p) found.push(p); });
+    slide.querySelectorAll('.mermaid, svg.mermaid-js').forEach(function(el){
+      if (skip(el) || (el.parentElement && el.parentElement.closest('.mermaid, svg.mermaid-js'))) return;
+      nImages++;
+      var svg = el.tagName.toLowerCase() === 'svg' ? el : el.querySelector('svg');
+      if (!svg) found.push({src: 'Mermaid', problem: 'diagram not rendered'});
+      else if (/syntax error/i.test(svg.textContent)) found.push({src: 'Mermaid', problem: 'syntax error in diagram'});
+      else if (tooSmall(svg)) found.push({src: 'Mermaid', problem: 'displayed with zero size'});
+    });
+    slide.querySelectorAll('embed, object').forEach(function(el){
+      var url = el.getAttribute('src') || el.getAttribute('data-src') || el.getAttribute('data') || '';
+      if (skip(el) || !/\.pdf([?#]|$)/i.test(url)) return;
+      nImages++;
+      found.push({src: short(url), problem: 'embedded as PDF instead of an image'});
+    });
+    var bg = slide.getAttribute('data-background-image');
+    if (bg) {
+      var urls = bg.indexOf('data:') === 0 ? [bg] : bg.split(',');
+      for (var i = 0; i < urls.length; i++) {
+        var u = urls[i].trim();
+        if (!u || /gradient\(/.test(bg)) continue;
+        nImages++;
+        if (await probe(new URL(u, document.baseURI).href) !== 'ok') found.push({src: short(u), problem: 'background image missing or not loadable'});
+      }
+    }
+    return found;
+  }
+  var logo = document.querySelector('img.slide-logo');
+  if (logo) {
+    nImages++;
+    var lu = logo.currentSrc || logo.src || logo.getAttribute('data-src') || '';
+    if (!lu || await probe(new URL(lu, document.baseURI).href) !== 'ok') images.push({top: 0, sub: 0, title: '(all slides)', src: 'logo ' + short(lu), problem: 'file missing or not loadable'});
+  }
   for (var k = 0; k < indices.length; k++) {
     var idx = indices[k];
     if (idx[1] === null) { Reveal.slide(idx[0]); } else { Reveal.slide(idx[0], idx[1]); }
@@ -194,11 +279,14 @@ def check_file(slides_dir, fname):
       entry.limitWidth = w;
     }
     if (entry) results.push(entry);
+    (await checkSlideImages(present)).forEach(function(p){
+      images.push({top: idx[0], sub: subIdx, title: title, src: p.src, problem: p.problem});
+    });
   }
-  return JSON.stringify({height: h, width: w, count: indices.length, overflow: results});
+  return JSON.stringify({height: h, width: w, count: indices.length, overflow: results, imageCount: nImages, images: images});
 })()
 """
-        res = eval_js(ws, script, timeout=40)
+        res = eval_js(ws, script, timeout=180)
         if res is None:
             return {"file": fname, "error": "timeout"}
         val = res.get("result", {}).get("result", {}).get("value")
@@ -221,17 +309,22 @@ def main():
 
     proc = start_chrome()
     time.sleep(1)
-    any_overflow = False
+    any_problem = False
     try:
         for h in files:
             if not os.path.exists(os.path.join(slides_dir, h)):
                 print(f"MISSING {h}")
+                any_problem = True
                 continue
             r = check_file(slides_dir, h)
             n = len(r.get("overflow", []))
-            if n:
-                any_overflow = True
-            print(f"{h}: slides={r.get('count')} overflow={n} err={r.get('error')}")
+            missing = r.get("images", [])
+            if n or missing or r.get("error"):
+                any_problem = True
+            print(
+                f"{h}: slides={r.get('count')} overflow={n} "
+                f"images={r.get('imageCount')} not_displayed={len(missing)} err={r.get('error')}"
+            )
             for o in r.get("overflow", []):
                 parts = []
                 if "scrollHeight" in o:
@@ -239,10 +332,12 @@ def main():
                 if "scrollWidth" in o:
                     parts.append(f"width {o['scrollWidth']}>{o['limitWidth']}")
                 print(f"   -> slide {o['top']+1}.{o['sub']+1} '{o['title']}': " + ", ".join(parts))
+            for m in missing:
+                print(f"   -> slide {m['top']+1}.{m['sub']+1} '{m['title']}': IMAGE {m['src']}: {m['problem']}")
     finally:
         stop_chrome(proc)
 
-    sys.exit(1 if any_overflow else 0)
+    sys.exit(1 if any_problem else 0)
 
 
 if __name__ == "__main__":

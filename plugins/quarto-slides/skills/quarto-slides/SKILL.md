@@ -1,6 +1,6 @@
 ---
 name: quarto-slides
-description: Erstellt oder aktualisiert ein RevealJS-Foliendeck (Quarto) aus einem Kapitel eines beliebigen Quarto-Buchprojekts. Benutze diesen Skill, wenn der Nutzer "Folien für Kapitel X erstellen", "Foliendeck aktualisieren/neu erstellen" (z. B. weil sich Bilder/Text im Kapitel geändert haben), oder "Überlauf auf Folien prüfen/beheben" verlangt.
+description: Erstellt oder aktualisiert ein RevealJS-Foliendeck (Quarto) aus einem Kapitel eines beliebigen Quarto-Buchprojekts. Benutze diesen Skill, wenn der Nutzer "Folien für Kapitel X erstellen", "Foliendeck aktualisieren/neu erstellen" (z. B. weil sich Bilder/Text im Kapitel geändert haben), "Überlauf auf Folien prüfen/beheben" oder "Bilder/Diagramme werden auf Folien nicht angezeigt" verlangt.
 ---
 
 # Quarto-Foliendecks aus Buchkapiteln erstellen
@@ -355,7 +355,7 @@ für verschiedene Folien: erster Verdacht ist ein falsch gegriffenes Element, ni
 Überlauf — mit einem gezielten Einzel-Slide-Dump (siehe Kommentare im Skript) gegenprüfen, bevor
 man blind Fixes anwendet.
 
-Exit-Code 0 = keine überlaufende Folie. Ausgabe zeigt pro überlaufender Folie Foliennummer, Titel,
+Exit-Code 0 = keine überlaufende Folie und kein fehlendes Bild (Abschnitt 4a). Ausgabe zeigt pro überlaufender Folie Foliennummer, Titel,
 und ob `height` (vertikal) und/oder `width` (horizontal) betroffen ist. Je nach Ursache in dieser
 Reihenfolge beheben, danach neu rendern + erneut prüfen:
 
@@ -419,8 +419,47 @@ Inline-Term ($…$) in einem Bullet ohne Umbruchmöglichkeit:**
 
 Wiederhole Render + Überlaufprüfung, bis der Exit-Code 0 ist und keine Folie mehr overflowt.
 
+## 4a. Prüfen, ob Bilder und Diagramme angezeigt werden (Pflichtschritt)
+
+Ein fehlerfreier Render heißt nicht, dass die Bilder auf den Folien auch zu sehen sind. Nach jedem
+Rendern prüfen, immer an den **gerenderten** Folien, nicht am Quelltext.
+
+**1. Automatisch:** `check_overflow.py` (Aufruf wie in Abschnitt 4) prüft auf jeder Folie mit und
+meldet Treffer als `IMAGE <Datei>: <Problem>`. In der Zusammenfassung muss `not_displayed=0` stehen.
+Außerdem `images=` mit der erwarteten Zahl vergleichen: Ist sie zu klein, fehlt ein Bild schon im
+HTML, das kann das Skript nicht als Fehler erkennen.
+
+| Meldung | Übliche Ursache und Abhilfe |
+|---|---|
+| `file missing or not loadable` | Pfad relativ zu `slides/` falsch (`../` vergessen), Groß-/Kleinschreibung, PNG nicht erzeugt (`render_mermaid.sh`, `slides/abbildungen/<deck>.R`) oder `<kapitel>_files/` gelöscht, etwa durch einen anderen Render. Datei erzeugen oder Pfad korrigieren |
+| `displayed with zero size` | Meist `.r-stretch`: Quarto streckt das einzige Bild einer Folie auf den Restplatz, bei voller Folie bleibt keiner. `{.nostretch}` an die Folienüberschrift und feste `width`, sonst Text kürzen oder Folie teilen |
+| `diagram not rendered`, `syntax error in diagram` | Mermaid-Block auf der Folie: als PNG vorrendern (Schritt 2, Punkt 5) |
+| `embedded as PDF instead of an image` | Abbildung als PDF erzeugt: PNG oder SVG verwenden |
+| `timeout while loading` | Externes Bild nicht erreichbar: lokal ablegen |
+| nur `height …` (Überlauf), keine `IMAGE`-Zeile | Das Bild ist geladen, liegt aber unter dem Folienrand und ist deshalb nicht zu sehen: wie Überlauf beheben (Abschnitt 4) |
+
+**2. Mit eigenen Augen:** Das Skript erkennt nicht, ob ein geladenes Bild den richtigen Inhalt hat
+(leerer Plot, abgeschnittene Beschriftung, falsches Bild). Deshalb jede Folie mit neuem oder
+geändertem Bild als Screenshot ansehen, bei einem neuen Deck alle Bildfolien:
+
+```bash
+google-chrome --headless=new --disable-gpu --hide-scrollbars --user-data-dir="$(mktemp -d)" \
+  --window-size=1280,720 --virtual-time-budget=8000 --screenshot=folie.png \
+  "file:///<absoluter-pfad>/slides/<kapitel>.html#/<h>/<v>"
+```
+
+`<h>` und `<v>` zählen ab 0, die Ausgabe des Skripts (`slide 3.2`) ab 1: `slide 3.2` ist `#/2/1`.
+
+**3. Nach dem Veröffentlichen** (nur wenn die Folien in diesem Auftrag veröffentlicht werden): Lokal
+sichtbare Bilder können online fehlen, weil Bildordner nicht mitkopiert, von `.gitignore` oder
+`rsync --exclude` ausgelassen oder in der Schreibweise abweichend benannt sind (Linux-Server
+unterscheiden Groß-/Kleinschreibung). Mindestens eine Bildfolie je Bildordner online aufrufen.
+
+Bilder nicht stillschweigend entfernen, um die Prüfung zu bestehen. Lässt sich eines nicht
+beschaffen, im Bericht nennen.
+
 ## 5. Bericht
 
-Am Ende kurz zusammenfassen: Anzahl Folien, Render-Status, verwendete Bilder, ggf. behobene
-Überlauf-Folien. Selbst gezeichnete Schemata (Schritt 2c) einzeln mit Folientitel nennen, damit
+Am Ende kurz zusammenfassen: Anzahl Folien, Render-Status, verwendete Bilder, Ergebnis der
+Bildprüfung (Abschnitt 4a), ggf. behobene Überlauf-Folien. Selbst gezeichnete Schemata (Schritt 2c) einzeln mit Folientitel nennen, damit
 der Nutzer sie fachlich prüfen kann.
