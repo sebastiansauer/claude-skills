@@ -44,9 +44,15 @@ privat_melden <- function(repo) {
 tabelle_lesen <- function(repo, privat = NULL) {
   dateien <- file.path(c(repo, privat), "aufgaben_tabelle.tsv")
   dateien <- dateien[c(TRUE, file.exists(dateien[-1]))]
-  tab <- do.call(rbind, lapply(dateien, utils::read.delim,
-                               colClasses = "character", quote = "",
-                               encoding = "UTF-8"))
+  teile <- lapply(dateien, utils::read.delim, colClasses = "character",
+                  quote = "", encoding = "UTF-8")
+  # Die Tabellen dürfen verschiedene Spalten haben (StartBayes gibt es nur in
+  # der öffentlichen): fehlende leer ergänzen
+  spalten <- unique(unlist(lapply(teile, names)))
+  tab <- do.call(rbind, lapply(teile, function(t) {
+    for (s in setdiff(spalten, names(t))) t[[s]] <- rep("", nrow(t))
+    t[spalten]
+  }))
   tab <- tab[!duplicated(tab$pfad), ]
   tab[is.na(tab)] <- ""
   tab
