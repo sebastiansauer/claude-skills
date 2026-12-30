@@ -45,6 +45,7 @@ bevor du Aufgaben suchst. Bei Änderungen an einer bestehenden Klausur entfällt
 | Varianten | 4 |
 | Format | PDF mit R/exams (Scanbogen); auf Wunsch zusätzlich Moodle oder Quiz |
 | Hilfsmittel | nur Taschenrechner: jede Aufgabe ist ohne Computer lösbar, keine langen Datentabellen |
+| Quelle der Aufgaben | `REPO` und `PRIVAT`, ohne schon verwendete; die Kandidatenliste kann der Nutzer ändern (Abschnitt 2) |
 | Punkte | 0 oder 1 je Aufgabe, auch bei offenen Fragen; keine Teilpunkte (fest) |
 
 Ohne Default, also immer erfragen, wenn nicht schon genannt: **Klausurdatum**, Titel
@@ -94,6 +95,30 @@ Kapitel zugeordnet. Das lohnt sich doppelt, denn Aufgaben mit `im_buch = ja` ste
 Quiz im Buch und sind den Studierenden bekannt. Aufgaben mit Kapitel und `im_buch = nein` verlinkt das
 Buch als Übung im Datenwerk, meist ebenfalls mit Lösung. Sage dem Nutzer, wie viele davon in der Auswahl
 sind; ob das gewollt ist, entscheidet er.
+
+### Quellen und Kandidaten vorlegen
+
+Der Nutzer soll wissen, woher die Aufgaben kommen, und die Liste ändern können, **bevor** du auswählst.
+Speichere die Treffer aller Suchen ohne Dubletten in `KLAUSUR/<name>-kandidaten.tsv` (Spalten wie in der
+Ausgabe des Skripts; vorhandene Datei nicht ohne Rückfrage überschreiben, sie kann Änderungen des Nutzers
+enthalten). Berichte dann:
+
+- **Quellen:** Pfad von `REPO` und `PRIVAT` mit der Zahl der Kandidaten daraus, dazu Buch und Kapitel, nach
+  denen gesucht wurde. Das Skript gibt das unter „Quellen“ aus.
+- **Filter:** was ausgeschlossen ist (schon verwendet, trivial, buggy, braucht Computer, falscher Typ), und
+  welche Stichwörter du bei Aufgaben ohne Kapitel benutzt hast.
+- **Kandidaten:** Zahl je Kapitel und Schwierigkeit, wie viele mit Lösung im Buch stehen, und der Link zur Datei.
+  Bis etwa 40 Kandidaten die Namen auch im Chat nennen, sonst genügt die Datei.
+
+Frage: **Passt die Liste, oder soll etwas weg, dazu oder aus einer anderen Quelle kommen?** Der Nutzer
+antwortet im Chat oder ändert die Datei selbst (Zeilen löschen oder ergänzen, `pfad` genügt). Warte auf die Antwort, lies die
+Datei danach neu und wähle nur daraus. Nennt er eine andere Quelle, suche dort und lege die Liste erneut
+vor; Aufgaben von außerhalb kommen erst nach `PRIVAT/posts/` (Abschnitt 3). Musst du später von der Liste
+abweichen, z. B. beim Tausch einer Aufgabe, sage es. Bei Änderungen an einer bestehenden Klausur
+reicht es, die Quelle der neuen Aufgaben zu nennen. Sagt der Nutzer, dass er die Liste nicht sehen
+will, berichte nur die Quellen und mach weiter.
+
+### Aufgaben auswählen
 
 Lies jede Aufgabe, die in die engere Wahl kommt, samt Lösung. Tabelle und Name reichen nicht.
 Achte auf:
@@ -202,7 +227,7 @@ Die Prüfung nennt den Mittelwert der Schwierigkeit; Zielbereich ist 1.2 bis 1.5
 Behebe alle FEHLER. Tausche Aufgaben aus, die einen Computer brauchen, sofern der Nutzer keinen erlaubt hat;
 die Hinweise „nicht als paper markiert“ und „lange Tabelle“ sind Verdachtsfälle dafür.
 Gehe jeden HINWEIS durch und nenne dem Nutzer die, die bleiben. Dann lege ihm
-die Auswahl als Tabelle vor (Nr., Kapitel, Aufgabe, Typ, was sie prüft, Schwierigkeit), mit dem Mittelwert der Schwierigkeit und den Links
+die Auswahl als Tabelle vor (Nr., Kapitel, Aufgabe, Quelle, Typ, was sie prüft, Schwierigkeit), mit dem Mittelwert der Schwierigkeit und den Links
 zur HTML-Durchsicht, und **warte auf sein OK**, bevor du die Papierfassung erzeugst.
 
 Wird später eine Aufgabe getauscht, laufen Prüfung, HTML und PDF erneut, und der Nutzer gibt die

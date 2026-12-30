@@ -1,5 +1,6 @@
 # Listet Aufgaben, die für eine Klausur in Frage kommen, mit allem, was man
-# für die Auswahl braucht. Ausgabe: TSV auf stdout, Zusammenfassung auf stderr.
+# für die Auswahl braucht. Ausgabe: TSV auf stdout, Quellen und Zusammenfassung
+# auf stderr.
 #
 #   Rscript kandidaten.R [--repo=<pfad>] [Filter]
 #
@@ -22,6 +23,7 @@
 #   --mit-trivial       auch triviale Aufgaben
 #   --ohne-paper        auch Aufgaben, die einen Computer brauchen
 #
+# Spalte quelle: oeffentlich (Aufgabensammlung) oder privat (privater Ordner).
 # Spalte klausuren: Klausurlisten, in denen die Aufgabe steht, und
 # Prüfungskategorien (kat:exam-22). Auskommentierte Reserven zählen nicht.
 # Spalte im_buch (nur mit --buch): steht mit Lösung als Quiz im Buch
@@ -46,6 +48,7 @@ source("klausuren/klausur_aufgaben.R")
 
 privat <- privat_melden(repo)
 tab <- tabelle_lesen(repo, privat)
+tab$quelle <- ifelse(file.exists(file.path(repo, tab$pfad)), "oeffentlich", "privat")
 tab <- tab[tab$buggy != "ja" & !is.na(klausur_pfade_finden(tab$pfad, repo, privat)), ]
 if (!is.null(opt("stoff"))) {
   if (!is.null(opt("kapitel")) || schalter("ohne-kapitel")) {
@@ -110,10 +113,16 @@ if (!is.null(opt("nicht-in"))) {
 tab$im_buch <- if (is.null(buch)) rep("?", nrow(tab)) else
   ifelse(tab$quiz_im_buch, "ja", "nein")
 aus <- tab[order(tab$kapitel, tab$name),
-           c("kapitel", "pfad", "extype", "schwierigkeit", "dynamisch",
+           c("kapitel", "pfad", "quelle", "extype", "schwierigkeit", "dynamisch",
              "im_buch", "klausuren", "categories")]
 write.table(aus, sep = "\t", quote = FALSE, row.names = FALSE)
 
+message("Quellen:")
+message("  oeffentlich: ", sum(aus$quelle == "oeffentlich"), " Kandidaten aus ", repo)
+if (!is.null(privat)) message("  privat: ", sum(aus$quelle == "privat"), " Kandidaten aus ", privat)
+message("  Kapitelzuordnung: ", if (is.null(buch)) "Spalte Statistik1 der aufgaben_tabelle.tsv" else buch)
+message("  Filter: ", paste(setdiff(args, grep("^--(repo|buch)=", args, value = TRUE)), collapse = " "))
+if (!is.null(buch)) message("  mit Lösung als Quiz im Buch: ", sum(aus$im_buch == "ja"))
 message(nrow(aus), " Kandidaten")
 if (nrow(aus)) {
   z <- table(ifelse(aus$kapitel == "", "(ohne Kapitel)", aus$kapitel),
