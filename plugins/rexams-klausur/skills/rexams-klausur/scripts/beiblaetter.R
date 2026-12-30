@@ -19,6 +19,16 @@ zahl <- function(name, standard = NA) {
   w
 }
 k <- klausur_laden(positional())
+# je Variante eine Spalte, auch wenn jedes Exemplar eine eigene ID hat
+erste <- match(unique(k$variante), k$variante)
+je <- sum(k$variante == 1L)
+ids <- colnames(k$schluessel)[erste]
+if (k$exemplare) {
+  letzte <- colnames(k$schluessel)[erste + je - 1L]
+  ids <- sprintf("\\ldots %s--%s", substring(ids, nchar(ids) - 2L), substring(letzte, nchar(letzte) - 2L))
+}
+alle_ids <- colnames(k$schluessel)
+k$schluessel <- k$schluessel[, erste, drop = FALSE]
 n <- ncol(k$schluessel)
 if (n > 4) stop(n, " Varianten: Handschlüssel und Sitzmuster gibt es nur für höchstens 4 feste Varianten.", call. = FALSE)
 if (file.access(k$ordner, 2) != 0) stop("Ordner ist schreibgeschützt (Original?): ", k$ordner, call. = FALSE)
@@ -45,7 +55,16 @@ bauen <- function(zeilen, name) {
 }
 
 # --- Handschlüssel ---------------------------------------------------------
-b <- matrix(als_buchstaben(k$schluessel), ncol = n)
+mc <- setdiff(seq_len(nrow(k$schluessel)), k$freitext_nr)
+b <- matrix(als_buchstaben(k$schluessel[mc, ]), ncol = n)
+tex_formel <- function(x) gsub("~", "\\textasciitilde{}", tex(x), fixed = TRUE)
+text_zeilen <- if (length(k$freitext_nr)) c(
+  "\\textbf{Freitextaufgaben} (Kurzantwort; Bewertungshinweise stehen in den Lösungen)\\par\\smallskip",
+  sprintf("\\begin{tabular}{l%s}\\toprule Variante%s \\\\ \\midrule", strrep(sprintf("p{%dmm}", 140L %/% length(k$freitext_nr)), length(k$freitext_nr)),
+          paste0(" & Aufgabe ", k$freitext_nr, " (", k$punkte[k$freitext_nr], " Punkte)", collapse = "")),
+  sprintf("%d & %s \\\\", seq_len(n), apply(k$freitext, 2, function(z) paste(tex_formel(z), collapse = " & "))),
+  "\\bottomrule\\end{tabular}\\par\\smallskip",
+  "Auf dem Freitextbogen je Aufgabe ein Kästchen ankreuzen, von links: 0, 25, 50, 75, 100\\,\\% der Punkte. Kein Kreuz zählt als 0.")
 zeilen <- sprintf("%d & %s \\\\", seq_len(nrow(b)), apply(b, 1, function(z) paste0("\\textbf{", z, "}", collapse = " & ")))
 trenner <- seq_len(nrow(b)) %% 5 == 0 & seq_len(nrow(b)) < nrow(b)
 zeilen[trenner] <- paste0(zeilen[trenner], " \\midrule")
@@ -55,9 +74,9 @@ bauen(c(kopf("Handschlüssel -- VERTRAULICH"),
   "Ein Kreuz zählt als Antwort, ein ganz ausgefülltes Kästchen nicht. Keine oder mehrere Antworten: 0 Punkte.\\par\\medskip",
   if (nrow(b) > 30) "\\small\\renewcommand{\\arraystretch}{0.92}",
   sprintf("\\begin{center}\\begin{tabular}{r%s}\\toprule", strrep("@{\\hspace{9mm}}c", n)),
-  paste0("Klausur-ID", paste0(" & ", colnames(k$schluessel), collapse = ""), " \\\\"),
+  paste0("Klausur-ID", paste0(" & ", ids, collapse = ""), " \\\\"),
   paste0("Aufgabe", paste0(" & Variante ", seq_len(n), collapse = ""), " \\\\ \\midrule"),
-  zeilen, "\\bottomrule\\end{tabular}\\end{center}"), "-handschluessel.pdf")
+  zeilen, "\\bottomrule\\end{tabular}\\end{center}", text_zeilen), "-handschluessel.pdf")
 
 # --- Austeilplan -----------------------------------------------------------
 if (n > 1) {
@@ -66,17 +85,23 @@ if (n > 1) {
   schutz <- if (n == 4) "Nebeneinander, hintereinander und diagonal hat niemand dieselbe Variante." else
     "Nebeneinander und hintereinander hat niemand dieselbe Variante, diagonal kommt das vor. Vollen Schutz gibt es erst mit 4 Varianten."
   reihen <- zahl("reihen"); plaetze <- zahl("plaetze"); reserve <- zahl("reserve", 2L)
-  kopien <- NULL
+  kopien <- if (k$exemplare) c("\\medskip\\textbf{Exemplare}\\par\\medskip",
+    "\\begin{tabular}{lcr}\\toprule Variante & Klausur-ID & Exemplare \\\\ \\midrule",
+    sprintf("%d & %s & %d \\\\", seq_len(n), ids, je), "\\bottomrule\\end{tabular}\\par")
   if (xor(is.na(reihen), is.na(plaetze))) stop("--reihen und --plaetze nur zusammen angeben.", call. = FALSE)
   if (!is.na(reihen)) {
     a <- tabulate(outer(seq_len(reihen), seq_len(plaetze), muster), n)
-    message("Kopien je Variante (mit ", reserve, " Reserve): ", paste(a + reserve, collapse = ", "))
-    kopien <- c("\\medskip\\textbf{Kopien}", sprintf("(%d Reihen mit je %d Personen, dazu je %d Reserve)\\par\\medskip", reihen, plaetze, reserve),
+    message(if (k$exemplare) "Benötigte Exemplare" else "Kopien", " je Variante (mit ", reserve, " Reserve): ", paste(a + reserve, collapse = ", "))
+    if (k$exemplare && any(a + reserve > je)) {
+      stop("Gerendert sind nur ", je, " Exemplare je Variante. Neu rendern mit --je-variante=", max(a + reserve), call. = FALSE)
+    }
+    if (!k$exemplare) kopien <- c("\\medskip\\textbf{Kopien}", sprintf("(%d Reihen mit je %d Personen, dazu je %d Reserve)\\par\\medskip", reihen, plaetze, reserve),
       "\\begin{tabular}{lcr}\\toprule Variante & Klausur-ID & Exemplare \\\\ \\midrule",
       sprintf("%d & %s & %d \\\\", seq_len(n), colnames(k$schluessel), a + reserve), "\\bottomrule\\end{tabular}\\par")
   }
   bauen(c(kopf("Austeilplan für die Aufsicht"),
-    "Die Variante steht als letzte Ziffer der Klausur-ID auf dem Antwortbogen.\\par\\medskip",
+    if (k$exemplare) c("Jedes Exemplar hat eine eigene Klausur-ID und darf \\textbf{nicht kopiert} werden. Die Variante ergibt sich aus der ID (Tabelle unten). Deckblatt und Freitextbogen eines Exemplars gehören zusammen.\\par\\medskip") else
+      "Die Variante steht als letzte Ziffer der Klausur-ID auf dem Antwortbogen.\\par\\medskip",
     "\\textbf{Muster} (gezählt werden nur besetzte Plätze; nach Reihe 4 geht es wieder von vorn los)\\par\\medskip",
     sprintf("{\\Large\\renewcommand{\\arraystretch}{1.5}\\begin{tabular}{l|%s}", strrep("c", 8)),
     "\\multicolumn{9}{c}{\\normalsize Tafel} \\\\ \\hline",
@@ -85,6 +110,7 @@ if (n > 1) {
     "\\begin{itemize}\\item Stapel vorher je Reihe in dieser Reihenfolge legen, dann nur noch durchgeben.",
     "\\item Wer umgesetzt wird, behält das Exemplar, sofern kein Nachbar dieselbe Variante hat.",
     "\\item Ersatzexemplar: dieselbe Variante ausgeben und den alten Bogen einziehen.",
+    if (length(k$freitext_nr)) "\\item Freitextbogen: Die Kästchen oben im Feld mit der Klausur-ID füllt nur die Korrektur aus.",
     "\\item Matrikelnummer eintragen \\emph{und} ankreuzen lassen. Im Feld mit der Klausur-ID nichts schreiben.\\end{itemize}",
     kopien), "-austeilen.pdf")
 }
@@ -97,5 +123,5 @@ if (n > 1) {
                   min(gleich), max(gleich), nrow(b)))
   fest <- apply(b, 1, function(z) length(unique(z)) == 1)
   if (any(fest)) message("In allen Varianten derselbe Buchstabe: ",
-                         paste0(which(fest), " ", k$aufgaben[fest], collapse = ", "))
+                         paste0(mc[fest], " ", k$aufgaben[mc[fest]], collapse = ", "))
 }

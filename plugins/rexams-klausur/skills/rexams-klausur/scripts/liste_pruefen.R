@@ -39,8 +39,14 @@ pruefe <- function(p) {
   x <- suppressMessages(suppressWarnings(exams::xexams(
     p, driver = list(sweave = list(quiet = TRUE), read = NULL))))[[1]][[1]]
   f <- h <- character()
+  if (x$metainfo$type == "string") {
+    # Freitextbogen (nops): kurze Musterantwort und Punkte müssen da sein
+    if (!nzchar(paste(x$metainfo$solution, collapse = "")) || identical(x$metainfo$solution, "nil")) h <- c(h, "Freitext ohne Musterantwort in exsolution")
+    if (is.null(x$metainfo$points)) h <- c(h, "Freitext ohne expoints, zählt 1 Punkt")
+    return(list(f = f, h = h))
+  }
   if (!x$metainfo$type %in% c("schoice", "mchoice")) {
-    return(list(f = paste0("Typ ", x$metainfo$type, ", NOPS braucht schoice"), h = h))
+    return(list(f = paste0("Typ ", x$metainfo$type, ", NOPS braucht schoice, mchoice oder string"), h = h))
   }
   optionen <- trimws(x$questionlist)
   richtig <- x$metainfo$solution

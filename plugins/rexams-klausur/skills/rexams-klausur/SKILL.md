@@ -178,6 +178,21 @@ Sieh dir danach die PDFs wirklich an (`pdftoppm -r 70 -png`, dann die Bilder les
 Sieh je Variante mindestens zwei Aufgaben mit Zahlensätzen oder Mischung durch und vergleiche sie mit
 dem Protokoll.
 
+### Freitextaufgaben (Kurzantwort)
+
+Bis zu drei Aufgaben mit `extype: string` sind möglich, am Ende der Liste, mit `expoints` und kurzer
+Musterantwort in `exsolution`. Muster: `posts/krebstest-varianten-freitext/` in `PRIVAT`. Nur Fragen
+nehmen, deren Antwort eine Zahl, eine Formel oder ein kurzer Satz ist.
+
+- Sie stehen auf einem eigenen Antwortblatt (Seite 3), das nur die Klausur-ID trägt. Deshalb braucht jedes Exemplar
+  eine eigene ID: `klausur_pdf.R … --je-variante=<Exemplare>`. Ohne die Option bricht das Skript ab.
+  **Vorher die Zahl der Prüflinge erfragen**, Reserve einrechnen.
+- Ausgabe ist je Variante eine Druckdatei `<name>-variante<v>.pdf` mit allen Exemplaren. Sie werden
+  gedruckt, **nicht kopiert**. Eine andere Zahl ändert die Klausur-IDs: Probebögen neu erzeugen.
+- Die Lehrperson korrigiert von Hand und kreuzt je Aufgabe 0, 25, 50, 75 oder 100 % an. Ausgewertet wird mit
+  `nops_scan(…, string = TRUE)` für diese Blätter und `string_scans =` in `nops_eval()`.
+- `generalprobe.R` prüft beide Blätter; beim echten Scan dürfen sie gemischt im Stapel liegen.
+
 ### Beiblätter und Generalprobe
 
 ```bash

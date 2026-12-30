@@ -127,8 +127,10 @@ klausur_laden <- function(ordner) {
   }
   name <- sub("\\.rds$", "", basename(rds))
   x <- readRDS(rds)
+  # Freitextaufgaben haben im Schlüssel "-"
   schluessel <- vapply(x, function(v) {
-    vapply(v, function(a) paste(as.integer(a$metainfo$solution), collapse = ""), "")
+    vapply(v, function(a) if (a$metainfo$type == "string") "-" else
+      paste(as.integer(a$metainfo$solution), collapse = ""), "")
   }, character(length(x[[1]])))
   schluessel <- matrix(schluessel, ncol = length(x),
                        dimnames = list(NULL, names(x)))  # Spaltenname = Klausur-ID
@@ -137,14 +139,41 @@ klausur_laden <- function(ordner) {
   leer <- which(!nzchar(trimws(z)))
   if (length(leer)) z <- z[seq_len(leer[1] - 1L)]
   aus_protokoll <- do.call(rbind, strsplit(sub("^\\s*[0-9]+\\s+\\S+\\s+", "", trimws(z, "right")), "\\s+"))
-  if (!identical(unname(schluessel), unname(aus_protokoll))) {
+  # Mit --je-variante hat jedes Exemplar eine eigene ID, das Protokoll nennt
+  # aber nur die Varianten: Exemplare 1..k gehören zu Variante 1 usw.
+  n_var <- ncol(aus_protokoll)
+  exemplare <- any(grepl("^Exemplare:", p))
+  if (length(x) %% n_var != 0) stop("Protokoll und .rds haben verschiedene Varianten: ", ordner, call. = FALSE)
+  variante <- rep(seq_len(n_var), each = length(x) / n_var)
+  if (!identical(unname(schluessel), unname(aus_protokoll[, variante, drop = FALSE]))) {
     stop("Schlüssel in .rds und Protokoll sind verschieden. Diese Fassung nicht verwenden: ",
          ordner, call. = FALSE)
   }
-  pdf <- file.path(ordner, sprintf("%s%d.pdf", name, seq_along(x)))
+  # pdf und seite: Datei und Seite des Deckblatts je Klausur-ID
+  if (exemplare) {
+    druck <- file.path(ordner, sprintf("%s-variante%d.pdf", name, seq_len(n_var)))
+    pdf <- druck[variante]
+    je <- length(x) / n_var
+    seiten <- if (all(file.exists(druck))) vapply(druck, function(f) {
+      z <- system2("pdfinfo", shQuote(f), stdout = TRUE)
+      as.integer(sub("^Pages:\\s*", "", grep("^Pages:", z, value = TRUE)))
+    }, 1L) else NA
+    seite <- (rep(seq_len(je), n_var) - 1L) * (unname(seiten)[variante] %/% je) + 1L
+  } else {
+    pdf <- file.path(ordner, sprintf("%s%0*d.pdf", name, nchar(length(x)), seq_along(x)))
+    seite <- rep(1L, length(x))
+  }
   if (!all(file.exists(pdf))) stop("Klausur-PDFs fehlen in ", ordner, call. = FALSE)
   regl <- regmatches(p, regexpr("--reglength=[0-9]+", p))
-  list(ordner = ordner, name = name, rds = rds, pdf = pdf, schluessel = schluessel,
+  # Freitext: Lösungstext (Aufgabe x Variante) und Punkte
+  ist_text <- vapply(x[[1]], function(a) a$metainfo$type == "string", NA)
+  erste <- match(seq_len(n_var), variante)
+  freitext <- matrix(unlist(lapply(x[erste], function(v) vapply(v[ist_text], function(a) as.character(a$metainfo$solution), ""))),
+                     ncol = n_var)
+  punkte <- vapply(x[[1]], function(a) if (is.null(a$metainfo$points)) 1 else as.numeric(a$metainfo$points), 0)
+  list(ordner = ordner, name = name, rds = rds, pdf = pdf, seite = seite, schluessel = schluessel,
+       exemplare = exemplare, variante = variante, freitext_nr = unname(which(ist_text)),
+       freitext = freitext, punkte = unname(punkte),
        reglength = if (length(regl)) as.integer(sub(".*=", "", regl[1])) else 7L,
        aufgaben = sub("^\\s*[0-9]+\\s+(\\S+)\\s.*$", "\\1", z))
 }
