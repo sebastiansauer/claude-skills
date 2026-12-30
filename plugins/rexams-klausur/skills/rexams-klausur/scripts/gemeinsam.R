@@ -97,3 +97,43 @@ pruefungs_kategorien <- function(categories) {
     if (length(x)) paste0("kat:", x, collapse = ",") else ""
   }, "")
 }
+
+# Fertig gerenderte Klausur (Ausgabeordner von klausur_pdf.R oder Original):
+# Antwortschlüssel aus .rds UND Protokoll. Weichen beide voneinander ab, stammen
+# sie nicht aus demselben Lauf, und der Schlüssel ist nicht vertrauenswürdig.
+klausur_laden <- function(ordner) {
+  if (is.null(ordner) || !dir.exists(ordner)) stop("Ordner fehlt: ", ordner, call. = FALSE)
+  ordner <- normalizePath(ordner)
+  rds <- list.files(ordner, "\\.rds$", full.names = TRUE)
+  prot <- list.files(ordner, "-protokoll\\.txt$", full.names = TRUE)
+  if (length(rds) != 1 || length(prot) != 1) {
+    stop("Erwartet genau eine .rds und ein Protokoll in ", ordner, call. = FALSE)
+  }
+  name <- sub("\\.rds$", "", basename(rds))
+  x <- readRDS(rds)
+  schluessel <- vapply(x, function(v) {
+    vapply(v, function(a) paste(as.integer(a$metainfo$solution), collapse = ""), "")
+  }, character(length(x[[1]])))
+  schluessel <- matrix(schluessel, ncol = length(x),
+                       dimnames = list(NULL, names(x)))  # Spaltenname = Klausur-ID
+  p <- readLines(prot, encoding = "UTF-8", warn = FALSE)
+  z <- p[-seq_len(grep("^Richtige Antworten je Variante", p)[1] + 1L)]
+  leer <- which(!nzchar(trimws(z)))
+  if (length(leer)) z <- z[seq_len(leer[1] - 1L)]
+  aus_protokoll <- do.call(rbind, strsplit(sub("^\\s*[0-9]+\\s+\\S+\\s+", "", trimws(z, "right")), "\\s+"))
+  if (!identical(unname(schluessel), unname(aus_protokoll))) {
+    stop("Schlüssel in .rds und Protokoll sind verschieden. Diese Fassung nicht verwenden: ",
+         ordner, call. = FALSE)
+  }
+  pdf <- file.path(ordner, sprintf("%s%d.pdf", name, seq_along(x)))
+  if (!all(file.exists(pdf))) stop("Klausur-PDFs fehlen in ", ordner, call. = FALSE)
+  regl <- regmatches(p, regexpr("--reglength=[0-9]+", p))
+  list(ordner = ordner, name = name, rds = rds, pdf = pdf, schluessel = schluessel,
+       reglength = if (length(regl)) as.integer(sub(".*=", "", regl[1])) else 7L,
+       aufgaben = sub("^\\s*[0-9]+\\s+(\\S+)\\s.*$", "\\1", z))
+}
+
+# "01000" -> "b"
+als_buchstaben <- function(s) {
+  vapply(strsplit(s, ""), function(z) paste(letters[which(z == "1")], collapse = ""), "")
+}

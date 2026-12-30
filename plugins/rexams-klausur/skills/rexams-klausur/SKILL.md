@@ -1,6 +1,6 @@
 ---
 name: rexams-klausur
-description: Stellt Klausuren, Probeklausuren und Übungsklausuren mit R/exams (rExams, exams2nops, NOPS) aus einer Aufgabensammlung zusammen – Aufgaben nach Kapitel und Schwierigkeit auswählen, Klausurliste schreiben, prüfen, als Papierklausur mit Scanbogen, HTML, Quiz oder Moodle-XML rendern und das gedruckte Original einfrieren. Benutze diesen Skill immer, wenn der Nutzer eine Klausur, Prüfung oder Probeklausur erstellen, zusammenstellen, ändern, prüfen, neu rendern oder drucken will ("Klausur für WiSe erstellen", "Probeklausur zu Kapitel 3–6", "tausche Aufgabe 7 aus", "Nachklausur", "individuelle Klausuren pro Prüfling"), auch wenn er R/exams nicht nennt. Nicht für die Auswertung von Scans und Noten und nicht für eine einzelne neue Aufgabe ohne Klausur (dafür schoice-aus-text).
+description: Stellt Klausuren, Probeklausuren und Übungsklausuren mit R/exams (rExams, exams2nops, NOPS) aus einer Aufgabensammlung zusammen – Aufgaben nach Kapitel und Schwierigkeit auswählen, Klausurliste schreiben, prüfen, als Papierklausur mit Scanbogen, HTML, Quiz oder Moodle-XML rendern und das gedruckte Original einfrieren. Benutze diesen Skill immer, wenn der Nutzer eine Klausur, Prüfung oder Probeklausur erstellen, zusammenstellen, ändern, prüfen, neu rendern oder drucken will ("Klausur für WiSe erstellen", "Probeklausur zu Kapitel 3–6", "tausche Aufgabe 7 aus", "Nachklausur", "individuelle Klausuren pro Prüfling", "Varianten gegen Abschreiben", "Handschlüssel", "Sitzmuster", "Generalprobe der Auswertung"), auch wenn er R/exams nicht nennt. Nicht für die Auswertung von Scans und Noten und nicht für eine einzelne neue Aufgabe ohne Klausur (dafür schoice-aus-text).
 ---
 
 # Klausur mit R/exams erstellen
@@ -20,16 +20,20 @@ Frage gesammelt nur nach dem, was weder aus der Bitte noch aus früheren Klausur
 
 - **Stoff:** Buch und Kapitel, was ausdrücklich nicht dazugehört
 - **Umfang:** Zahl der Aufgaben (NOPS: höchstens 45), Bearbeitungszeit, Hilfsmittel
-- **Termin:** Klausurdatum, Titel, Zahl der Varianten, Stellen der Matrikelnummer
+- **Termin:** Klausurdatum, Titel, Stellen der Matrikelnummer (muss zur Studierendenliste passen,
+  sonst wird bei der Auswertung niemand zugeordnet), besetzte Reihen und Plätze je Reihe
 - **Ausgabe:** Papier (Standard), Moodle, Quiz
 
 Das Datum nie raten oder auf „heute“ stehen lassen. Es bildet zusammen mit der laufenden Nummer
 die Klausur-ID auf dem Scanbogen; zwei Klausuren mit gleichem Datum haben dieselben IDs und
 werden bei der Auswertung verwechselt. Das ist hier schon einmal passiert.
 
-**Standard ist eine Klausur für alle:** gleiche Aufgaben, die Varianten mischen nur Antworten und
-Zahlen. Individuelle Ziehung (Abschnitt 6) nur, wenn der Nutzer sie ausdrücklich verlangt: Sie
-macht Druck, Prüfung und Auswertung deutlich aufwendiger.
+**Standard sind vier feste Varianten:** gleiche Aufgaben in gleicher Reihenfolge, gemischte
+Antwortoptionen, bei Rechenaufgaben möglichst andere Zahlen. Vier reichen, damit im Sitzmuster kein
+Nachbar dieselbe Variante hat, und vier Schlüssel lassen sich zur Not von Hand korrigieren. Mehr
+Varianten bringen kaum Schutz, aber mehr Fehlerquellen. Individuelle Ziehung (Abschnitt 6) nur, wenn
+der Nutzer sie ausdrücklich verlangt: Sie macht Druck, Prüfung und Auswertung deutlich aufwendiger,
+und eine Korrektur von Hand ist kaum möglich.
 
 ## 2. Kandidaten suchen
 
@@ -75,6 +79,25 @@ Ergänze die Zeilen in `aufgaben_tabelle.tsv` (vorerst `blog = nein`, Grund: Kla
 
 Zeige dem Nutzer jede neue Aufgabe vollständig. Fachliche Richtigkeit bestätigt er, nicht du.
 
+### Zahlensätze gegen Zuflüstern
+
+Gemischte Antworten helfen nicht, wenn jemand „bei 7 ist es 0,42“ flüstert. Dagegen helfen
+Rechenaufgaben mit vier festen Zahlensätzen; `klausur_pdf.R` gibt Variante 1 dann Satz 1 usw. und
+bricht ab, wenn das nicht klappt. Muster:
+`REPO/posts/m1-koeffizienten-varianten-schoice/`, Regeln in `klausuren/klausur_aufgaben.R`. Solche
+Aufgaben (Name endet meist auf `-varianten-schoice`) bei der Auswahl bevorzugen, aber nie zusammen mit
+der gleichnamigen Fassung ohne Varianten. Fehlen sie, schlage eine Umstellung vor und schreibe nach
+dem OK eine **neue** Datei, damit frühere Klausuren reproduzierbar bleiben. Dabei gilt:
+
+- feste, geprüfte Sätze statt freier Zufallszahlen; gleicher Rechenweg, gleich schwere Zahlen
+- `satz <- sample(<Anzahl>, 1)` ist die erste Zufallsziehung der Aufgabe
+- die richtige Antwort eines Satzes ist in keinem anderen Satz eine Option
+- Optionen zeigen nur Ergebnisse, keinen Rechenweg, und verraten die richtige nicht durch ihre Form
+- alle Sätze unabhängig vom Aufgabencode nachrechnen
+
+Verständnisfragen nicht umformulieren, um Varianten zu gewinnen: Ob zwei Formulierungen gleich schwer
+sind, lässt sich vorher nicht prüfen.
+
 ## 4. Klausurliste schreiben und prüfen
 
 Lege `REPO/klausuren/<name>.txt` an, z. B. `klausur-start-bayes-2027-ss.txt`. Format: siehe
@@ -111,7 +134,7 @@ getauschte Aufgabe frei.
 ## 5. Rendern und ansehen
 
 ```bash
-Rscript REPO/klausuren/klausur_pdf.R <name> --n=2 --seed=<Zahl> --datum=JJJJ-MM-TT --titel="..." --reglength=8
+Rscript REPO/klausuren/klausur_pdf.R <name> --n=4 --seed=<Zahl> --datum=JJJJ-MM-TT --titel="..." --reglength=8
 Rscript REPO/klausuren/klausur_moodle.R <name> --n=10 --seed=<Zahl>
 Rscript REPO/klausuren/klausur_forms.R <name>
 ```
@@ -132,6 +155,29 @@ Sieh dir danach die PDFs wirklich an (`pdftoppm -r 70 -png`, dann die Bilder les
 - Umfang: Seiten je Variante. `exams2nops` hängt leere Seiten für Notizen an; bei kurzen Klausuren
   können das mehr sein als Aufgabenseiten. Melden, falls Papier gespart werden soll (Argument `blank`). Ungerade Seitenzahl heißt beim Duplexdruck mehrerer Klausuren in
   einem Auftrag: Leerseite einfügen.
+
+Sieh je Variante mindestens zwei Aufgaben mit Zahlensätzen oder Mischung durch und vergleiche sie mit
+dem Protokoll.
+
+### Beiblätter und Generalprobe
+
+```bash
+Rscript SKILL/scripts/beiblaetter.R REPO/klausuren/pdf/<name> --reihen=<besetzt> --plaetze=<besetzt je Reihe>
+Rscript SKILL/scripts/generalprobe.R REPO/klausuren/pdf/<name> --ziel=<neuer Ordner>
+```
+
+`beiblaetter.R` schreibt `<name>-handschluessel.pdf` (Lösungsbuchstaben je Klausur-ID, vertraulich)
+und `<name>-austeilen.pdf` (Sitzmuster und Kopienzahl für die Aufsicht, ohne Lösungen). Es nennt auch
+Aufgaben, die in allen Varianten denselben Buchstaben haben: meist `exshuffle: FALSE`. Melde sie; das
+Mischen nur einschalten, wenn die Optionen keine feste Reihenfolge brauchen.
+
+`generalprobe.R` füllt Bögen aller Varianten künstlich aus, wertet sie aus und vergleicht mit den
+bekannten Punkten (etwa eine halbe Minute). **Ohne „BESTANDEN“ wird nicht gedruckt.** Beide Skripte laufen vor
+dem Einfrieren und nach jedem Neurendern erneut, denn `klausur_pdf.R` leert den Ordner.
+
+Die Probe simuliert den Scanner nur. Bitte den Nutzer deshalb, vor der ersten Klausur mit einem
+Scanner `probeboegen.pdf` aus dem Zielordner in Originalgröße (100 %) zu drucken und einzuscannen. Dann:
+`generalprobe.R … --ziel=<derselbe Ordner> --scans=<scan.pdf>`.
 
 Bricht LaTeX mit „Unicode character … not set up“ ab, gehört das Zeichen in
 `klausuren/klausur-unicode.sty`.
@@ -161,9 +207,10 @@ SKILL/scripts/einfrieren.sh --pruefen <Ziel>/<name>_<Datum>_ORIGINAL
 ```
 
 Frage nach dem Zielordner (ein Ordner je Klausur, außerhalb von `klausuren/pdf/`). Das Original ist
-schreibgeschützt und enthält PDFs, Lösungen, `.rds`, Protokoll, Liste und Aufgabendateien. Gedruckt
+schreibgeschützt und enthält PDFs, Lösungen, `.rds`, Protokoll, Beiblätter, Ergebnis der
+Generalprobe, Liste und Aufgabendateien. Gedruckt
 und ausgewertet wird **nur** daraus: Nach dem Neurendern passt die `.rds` nicht mehr sicher zum
-Papier. Muss danach etwas geändert werden, entsteht ein neues Original mit neuem Namen.
+Papier. R/exams merkt das nicht, weil die Klausur-IDs gleich bleiben; es vergibt still falsche Punkte. Muss danach etwas geändert werden, entsteht ein neues Original mit neuem Namen.
 
 ## Vertraulichkeit
 
@@ -176,6 +223,10 @@ Die Aufgabensammlung ist ein öffentliches GitHub-Repo, der Blog zeigt Aufgaben 
 
 ## Abschluss
 
-Nenne: Zahl der Aufgaben und Mischung, Varianten, Seed, Datum, Seiten, Speicherort des Originals,
+Nenne: Zahl der Aufgaben und Mischung, Varianten, Seed, Datum, Seiten, Ergebnis der Generalprobe, Speicherort des Originals,
 offene Hinweise und was du nicht prüfen konntest. Für den Druck: die Dateien aus dem Original;
 Studierende sollen mit schwarzem Kugelschreiber kräftig ankreuzen, das scannt am zuverlässigsten.
+
+Gib dem Nutzer für die Auswertung zwei Kontrollen mit: je Variante zwei Bögen mit dem Handschlüssel
+nachrechnen und die mittlere Punktzahl je Variante vergleichen. Liegt eine Variante weit unter den
+anderen, ist wahrscheinlich der Schlüssel falsch und nicht die Gruppe schwächer.
