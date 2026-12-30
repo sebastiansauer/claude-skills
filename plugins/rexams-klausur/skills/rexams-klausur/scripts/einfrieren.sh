@@ -2,7 +2,7 @@
 # Friert eine fertige Klausur als schreibgeschütztes Original ein und prüft es.
 #
 #   einfrieren.sh <render-ordner> <klausurliste.txt> <aufgabensammlung> <ziel-ordner>
-#   (geheime Aufgaben: aus $KLAUSUR_PRIVAT, sonst aus rexams-exams neben der Aufgabensammlung)
+#   (geheime Aufgaben: aus $KLAUSUR_PRIVAT, sonst aus [<Nr>_]rexams-exams neben der Aufgabensammlung)
 #   einfrieren.sh --pruefen <original-ordner>
 #
 # Warum: klausur_pdf.R leert den Ausgabeordner bei jedem Lauf. Wer nach dem
@@ -22,7 +22,12 @@ if [[ $# -ne 4 ]]; then
 fi
 
 render=$(realpath "$1"); liste=$(realpath "$2"); repo=$(realpath "$3"); ziel=$4
-privat=${KLAUSUR_PRIVAT:-$(dirname "$repo")/rexams-exams}
+privat=${KLAUSUR_PRIVAT:-}
+if [[ -z "$privat" ]]; then
+  gefunden=$(find "$(dirname "$repo")" -mindepth 1 -maxdepth 1 -xtype d -regextype posix-extended -regex '.*/([0-9]+_)?rexams-exams')
+  [[ $(grep -c . <<< "$gefunden") -le 1 ]] || { echo "Mehrere private Ordner, bitte KLAUSUR_PRIVAT setzen:" "$gefunden" >&2; exit 1; }
+  privat=${gefunden:-/nicht-vorhanden}
+fi
 name=$(basename "$liste" .txt)
 compgen -G "$render/*.rds" >/dev/null || { echo "Keine .rds in $render" >&2; exit 1; }
 compgen -G "$render/*.pdf" >/dev/null || { echo "Keine PDFs in $render" >&2; exit 1; }

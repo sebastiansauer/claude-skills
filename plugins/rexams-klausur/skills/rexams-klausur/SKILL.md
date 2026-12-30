@@ -14,7 +14,8 @@ Schreibe deshalb keine eigenen Render-Skripte, sondern benutze die vorhandenen.
 Datei. Lies zuerst `REPO/CLAUDE.md`: Dort stehen Aufgabenformat und Skriptoptionen, und sie gilt
 bei Widersprüchen.
 
-`PRIVAT` ist das **private** Repo für echte Klausuren, normalerweise `rexams-exams` neben `REPO`
+`PRIVAT` ist das **private** Repo für echte Klausuren, normalerweise `rexams-exams` neben `REPO`,
+auch mit Nummer davor wie `24_rexams-exams`
 (anderer Ort: Umgebungsvariable `KLAUSUR_PRIVAT`). `REPO` ist öffentlich, deshalb gilt:
 
 | Was | Wo |
