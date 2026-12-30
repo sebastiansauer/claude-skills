@@ -1,6 +1,6 @@
 ---
 name: rexams-klausur
-description: Stellt Klausuren, Probeklausuren und Übungsklausuren mit R/exams (rExams, exams2nops, NOPS) aus einer Aufgabensammlung zusammen – Aufgaben nach Kapitel und Schwierigkeit auswählen, Klausurliste schreiben, prüfen, als Papierklausur mit Scanbogen und Blatt für offene Fragen, HTML, Quiz oder Moodle-XML rendern einen Bericht schreiben und das gedruckte Original einfrieren. Benutze diesen Skill immer, wenn der Nutzer eine Klausur, Prüfung oder Probeklausur erstellen, zusammenstellen, ändern, prüfen, neu rendern oder drucken will ("Klausur für WiSe erstellen", "Probeklausur zu Kapitel 3–6", "tausche Aufgabe 7 aus", "Nachklausur", "individuelle Klausuren pro Prüfling", "Varianten gegen Abschreiben", "Handschlüssel", "Sitzmuster", "Generalprobe der Auswertung"), auch wenn er R/exams nicht nennt. Nicht für die Auswertung von Scans und Noten und nicht für eine einzelne neue Aufgabe ohne Klausur (dafür schoice-aus-text).
+description: Stellt Klausuren, Probeklausuren und Übungsklausuren mit R/exams (rExams, exams2nops, NOPS) aus einer Aufgabensammlung zusammen – Aufgaben nach Kapitel und Schwierigkeit auswählen, Klausurliste schreiben, prüfen, als Papierklausur mit Scanbogen und offenen Kurzfragen, HTML, Quiz oder Moodle-XML rendern, einen Bericht schreiben und das gedruckte Original einfrieren. Benutze diesen Skill immer, wenn der Nutzer eine Klausur, Prüfung oder Probeklausur erstellen, zusammenstellen, ändern, prüfen, neu rendern oder drucken will ("Klausur für WiSe erstellen", "Probeklausur zu Kapitel 3–6", "tausche Aufgabe 7 aus", "Nachklausur", "individuelle Klausuren pro Prüfling", "Varianten gegen Abschreiben", "Handschlüssel", "Sitzmuster", "Generalprobe der Auswertung"), auch wenn er R/exams nicht nennt. Nicht für die Auswertung von Scans und Noten und nicht für eine einzelne neue Aufgabe ohne Klausur (dafür schoice-aus-text).
 ---
 
 # Klausur mit R/exams erstellen
@@ -44,9 +44,10 @@ bevor du Aufgaben suchst. Bei Änderungen an einer bestehenden Klausur entfällt
 | Varianten | 4 |
 | Format | PDF mit R/exams (Scanbogen); auf Wunsch zusätzlich Moodle oder Quiz |
 | Hilfsmittel | Taschenrechner, kein R |
-| Punkte | 1 je Aufgabe, auch je offener Frage |
+| Punkte | 1 je Aufgabe, auch je offener Frage (fest) |
 
-Ohne Default, also immer erfragen, wenn nicht schon genannt: **Klausurdatum** und Titel; für den
+Ohne Default, also immer erfragen, wenn nicht schon genannt: **Klausurdatum**, Titel
+und, wegen der offenen Fragen, die **Zahl der Prüflinge** (jedes Exemplar bekommt eine eigene ID); für den
 Austeilplan besetzte Reihen und Plätze je Reihe (das hat Zeit bis Abschnitt 5). Die Matrikelnummer hat
 **8 Stellen** (`--reglength=8`, Standard aller Skripte); nicht nachfragen, nur auf Ansage ändern. Sie muss
 zur Studierendenliste passen, sonst wird bei der Auswertung niemand zugeordnet.
@@ -115,13 +116,9 @@ gelten die Kriterien in `REPO/schwierigkeit_kriterien.md`.
 
 ### Offene Fragen
 
-Sie kommen auf ein **eigenes Blatt**, nicht auf den Scanbogen: R/exams ordnet offene Antworten nur über die
-Klausur-ID zu, und die ist bei kopierten Varianten bei vielen Personen gleich. Alle Varianten bekommen
-dieselben offenen Fragen.
-
-„Offen“ heißt: selbst antworten statt ankreuzen, aber nur **kurz**, mit einer Zahl, einer Formel oder wenigen
-Wörtern. Muster ist `posts/krebs1` (Wahrscheinlichkeit berechnen, Antwort 0.08). Keine Aufgaben, die
-Erläuterungen in ganzen Sätzen verlangen. Zulässig sind `num` und `string`; die kurze Antwort steht in
+„Offen“ heißt: selbst antworten statt ankreuzen, aber nur **kurz**, z. B. „42“: eine Zahl, eine Formel oder
+ein, zwei Wörter. Muster ist `posts/krebs1` (Wahrscheinlichkeit berechnen, Antwort 0.08). Keine Aufgaben, die
+ganze Sätze verlangen. Jede zählt 1 Punkt wie alle anderen. Höchstens drei, am Ende der Liste. Zulässig sind `num` und `string`; die kurze Antwort steht in
 `exsolution`, bei Zahlen mit Toleranz in `extol`. Bevorzuge schwere Rechenaufgaben: Sie heben den
 Mittelwert der Schwierigkeit. Keine darf durch eine Single-Choice-Aufgabe derselben Klausur verraten
 werden. Bei Zahlen muss die Aufgabe klar sagen, wie zu runden ist, sonst dem Nutzer melden.
@@ -160,7 +157,7 @@ sind, lässt sich vorher nicht prüfen.
 
 ## 4. Klausurliste schreiben und prüfen
 
-Lege `KLAUSUR/<name>.txt` (Single-Choice) und `KLAUSUR/<name>-offen.txt` (offene Fragen, gleiches Format) an, z. B. `PRIVAT/27-SS/Start-Bayes/klausur-start-bayes-2027-ss.txt`. Format: siehe
+Lege `KLAUSUR/<name>.txt` an, die offenen Fragen in einem eigenen Abschnitt am Ende, z. B. `PRIVAT/27-SS/Start-Bayes/klausur-start-bayes-2027-ss.txt`. Format: siehe
 `REPO/klausuren/vorlage.txt`. Vorhandene Listen nicht überschreiben. Aufbau:
 
 ```text
@@ -183,9 +180,8 @@ Rscript SKILL/scripts/liste_pruefen.R <name> --repo=REPO --nicht-in=.
 Rscript REPO/klausuren/klausur_html.R <name>
 ```
 
-Die Prüfung nimmt `<name>-offen.txt` von selbst mit und nennt den Mittelwert der Schwierigkeit über beide
-Listen; ein anderes Ziel mit `--schwierigkeit=von:bis`. Für offene Fragen `klausur_html.R <name>-offen`
-getrennt aufrufen. `--nicht-in=.` macht schon verwendete Aufgaben zum Fehler; weglassen, wenn sie erlaubt sind.
+Die Prüfung nennt den Mittelwert der Schwierigkeit; ein anderes Ziel mit `--schwierigkeit=von:bis`.
+`--nicht-in=.` macht schon verwendete Aufgaben zum Fehler; weglassen, wenn sie erlaubt sind.
 Behebe alle FEHLER. Gehe jeden HINWEIS durch und nenne dem Nutzer die, die bleiben. Dann lege ihm
 die Auswahl als Tabelle vor (Nr., Kapitel, Aufgabe, Typ, was sie prüft, Schwierigkeit), mit dem Mittelwert der Schwierigkeit und den Links
 zur HTML-Durchsicht, und **warte auf sein OK**, bevor du die Papierfassung erzeugst.
@@ -196,16 +192,14 @@ getauschte Aufgabe frei.
 ## 5. Rendern und ansehen
 
 ```bash
-Rscript REPO/klausuren/klausur_pdf.R <name> --n=4 --seed=<Zahl> --datum=JJJJ-MM-TT --titel="..." --reglength=8
-Rscript SKILL/scripts/offene_fragen.R <name> --repo=REPO --datum=JJJJ-MM-TT --titel="..."
+Rscript REPO/klausuren/klausur_pdf.R <name> --n=4 --seed=<Zahl> --datum=JJJJ-MM-TT --titel="..." --reglength=8 --je-variante=<Exemplare>
 # nur auf Wunsch:
 Rscript REPO/klausuren/klausur_moodle.R <name> --n=10 --seed=<Zahl>
 Rscript REPO/klausuren/klausur_forms.R <name>
 ```
 
-`offene_fragen.R` schreibt `<name>-offen.pdf` (Name, Matrikelnummer, je Frage Platz zum Rechnen und eine Antwortzeile) und
-`<name>-offen-loesung.pdf` (vertraulich) in denselben Ordner, deshalb immer **nach** `klausur_pdf.R`. Andere
-Punktzahl je Frage: `--punkte=<Zahl>`.
+`--je-variante` ist mit offenen Fragen Pflicht, siehe unten; ohne offene Fragen weglassen, dann reicht je
+Variante ein PDF zum Kopieren.
 
 `klausur_pdf.R` **leert seinen Ausgabeordner**. Existiert `KLAUSUR/pdf/<name>/` schon, frage, ob
 diese Fassung bereits gedruckt oder verteilt wurde, und friere sie im Zweifel zuerst ein.
@@ -220,7 +214,7 @@ Sieh dir danach die PDFs wirklich an (`pdftoppm -r 70 -png`, dann die Bilder les
   `klausur_latex_kopf` und `klausur_bilder_sichern()` in `klausuren/klausur_aufgaben.R`. Stimmt
   trotzdem etwas nicht, dort ansetzen und nicht in der einzelnen Aufgabe
 - Kopfzeile jeder Seite: Titel und Klausur-ID
-- Blatt der offenen Fragen: Text vollständig, genug Platz zum Rechnen, Punktzahl stimmt; auf dem Lösungsblatt stimmt die kurze Antwort
+- Freitextbogen (Seite 3): richtige Aufgabennummern, genug Platz zum Rechnen
 - Umfang: Seiten je Variante. Ohne `--leerseiten=<Zahl>` hängt `exams2nops` halb so viele leere Seiten
   an, wie es Aufgaben gibt, oft mehr als nötig. Zwei bis drei reichen meist; so wählen, dass die Seitenzahl
   gerade ist, und dem Nutzer nennen. Ungerade Seitenzahl heißt beim Duplexdruck mehrerer Klausuren in
@@ -228,6 +222,21 @@ Sieh dir danach die PDFs wirklich an (`pdftoppm -r 70 -png`, dann die Bilder les
 
 Sieh je Variante mindestens zwei Aufgaben mit Zahlensätzen oder Mischung durch und vergleiche sie mit
 dem Protokoll.
+
+### Offene Fragen auf dem Freitextbogen
+
+Zulässig sind `num` und `string` mit kurzer Musterantwort in `exsolution`. Mit vier Zahlensätzen, damit
+Abschreiben nicht hilft: Muster `posts/krebstest-varianten-freitext/` in `PRIVAT`.
+
+- Sie stehen auf einem eigenen Antwortblatt (Seite 3), das nur die Klausur-ID trägt. Deshalb braucht jedes Exemplar
+  eine eigene ID: `klausur_pdf.R … --je-variante=<Exemplare>`. Ohne die Option bricht das Skript ab.
+  **Vorher die Zahl der Prüflinge erfragen**, Reserve einrechnen.
+- Ausgabe ist je Variante eine Druckdatei `<name>-variante<v>.pdf` mit allen Exemplaren. Sie werden
+  gedruckt, **nicht kopiert**. Eine andere Zahl ändert die Klausur-IDs: Probebögen neu erzeugen.
+- Die Lehrperson korrigiert von Hand und kreuzt je Aufgabe das erste (0 %) oder letzte Kästchen (100 %) an; 25, 50
+  und 75 % sind möglich, bei kurzen Antworten aber selten nötig. Ausgewertet wird mit
+  `nops_scan(…, string = TRUE)` für diese Blätter und `string_scans =` in `nops_eval()`.
+- `generalprobe.R` prüft beide Blätter; beim echten Scan dürfen sie gemischt im Stapel liegen.
 
 ### Beiblätter und Generalprobe
 
@@ -245,7 +254,7 @@ Mischen nur einschalten, wenn die Optionen keine feste Reihenfolge brauchen.
 bekannten Punkten (etwa eine halbe Minute). **Ohne „BESTANDEN“ wird nicht gedruckt.** Beide Skripte laufen vor
 dem Einfrieren und nach jedem Neurendern erneut, denn `klausur_pdf.R` leert den Ordner.
 
-Die offenen Fragen sind nicht Teil der Probe. Die Probe simuliert den Scanner nur. Bitte den Nutzer deshalb, vor der ersten Klausur mit einem
+Die Probe simuliert den Scanner nur. Bitte den Nutzer deshalb, vor der ersten Klausur mit einem
 Scanner `probeboegen.pdf` aus dem Zielordner in Originalgröße (100 %) zu drucken und einzuscannen. Dann:
 `generalprobe.R … --ziel=<derselbe Ordner> --scans=<scan.pdf>`.
 
@@ -261,7 +270,7 @@ Aufgaben je Abschnitt:
 Rscript SKILL/scripts/klausur_individuell.R <poolliste> --repo=REPO --n=<Prüflinge> --aufgaben=25 --datum=JJJJ-MM-TT --seed=<Zahl> --titel="..."
 ```
 
-Offene Fragen unterstützen die Skripte nur bei festen Varianten, nicht hier. Vorher `liste_pruefen.R` laufen lassen. Der Pool sollte je Abschnitt mindestens doppelt so viele
+Offene Fragen unterstützt `klausur_individuell.R` nicht. Vorher `liste_pruefen.R` laufen lassen. Der Pool sollte je Abschnitt mindestens doppelt so viele
 Aufgaben haben, wie gezogen werden, und innerhalb eines Abschnitts ähnlich schwere: Sonst sind die
 Klausuren kaum verschieden oder nicht vergleichbar. Zum Drucken ist `druck/…-alle.pdf` da
 (Leerseiten für Duplex sind eingefügt). Das Skript überschreibt nichts; für einen neuen Lauf muss
@@ -296,7 +305,7 @@ SKILL/scripts/einfrieren.sh --pruefen KLAUSUR/<name>_<Datum>_ORIGINAL
 
 Der Name muss auf `_ORIGINAL` enden, sonst zählen die Skripte die Kopie als zweite Klausurliste.
 Schlage dem Nutzer vor, das Original in `PRIVAT` zu committen und zu pushen. Das Original ist
-schreibgeschützt und enthält PDFs, Lösungen, offene Fragen, `.rds`, Protokoll, Beiblätter, Bericht, Ergebnis der
+schreibgeschützt und enthält PDFs, Lösungen, `.rds`, Protokoll, Beiblätter, Bericht, Ergebnis der
 Generalprobe, Liste und Aufgabendateien. Gedruckt
 und ausgewertet wird **nur** daraus: Nach dem Neurendern passt die `.rds` nicht mehr sicher zum
 Papier. R/exams merkt das nicht, weil die Klausur-IDs gleich bleiben; es vergibt still falsche Punkte. Muss danach etwas geändert werden, entsteht ein neues Original mit neuem Namen.
@@ -320,9 +329,8 @@ Verlinke den Bericht und nenne kurz: Zahl der Aufgaben und Mischung, Mittelwert 
 offene Hinweise und was du nicht prüfen konntest. Für den Druck: die Dateien aus dem Original;
 Studierende sollen mit schwarzem Kugelschreiber kräftig ankreuzen, das scannt am zuverlässigsten.
 
-Für die Auswertung mit offenen Fragen: Die Scans enthalten nur die Single-Choice-Punkte. Die offenen
-Fragen werden mit `<name>-offen-loesung.pdf` von Hand korrigiert und über die Matrikelnummer addiert.
-Noten erst aus der **Summe** bilden, nicht aus der Note von `nops_eval()`.
+Für die Auswertung mit offenen Fragen: erst die Freitextbögen mit dem Handschlüssel korrigieren und die
+Kästchen ankreuzen, dann beide Bögen scannen. `nops_eval()` addiert die Punkte.
 
 Gib dem Nutzer für die Auswertung zwei Kontrollen mit: je Variante zwei Bögen mit dem Handschlüssel
 nachrechnen und die mittlere Punktzahl je Variante vergleichen. Liegt eine Variante weit unter den
