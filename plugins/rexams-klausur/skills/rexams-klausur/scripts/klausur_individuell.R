@@ -46,6 +46,7 @@ if (dir.exists(ziel)) {
   stop("Ordner gibt es schon, nichts geändert: ", ziel, call. = FALSE)
 }
 klausur_bilder_sichern()  # sonst fehlen Abbildungen mit fig.alt/out.width
+klausur_webhinweise_entfernen()
 pool <- klausur_struktur(liste)$info
 pool$pfad <- klausur_aufgaben(liste)  # prüft und findet auch private Aufgaben
 

@@ -34,8 +34,9 @@ Frage gesammelt nur nach dem, was weder aus der Bitte noch aus früheren Klausur
 
 - **Stoff:** Buch und Kapitel, was ausdrücklich nicht dazugehört
 - **Umfang:** Zahl der Aufgaben (NOPS: höchstens 45), Bearbeitungszeit, Hilfsmittel
-- **Termin:** Klausurdatum, Titel, Stellen der Matrikelnummer (muss zur Studierendenliste passen,
-  sonst wird bei der Auswertung niemand zugeordnet), besetzte Reihen und Plätze je Reihe
+- **Termin:** Klausurdatum, Titel, besetzte Reihen und Plätze je Reihe. Die Matrikelnummer hat **8
+  Stellen** (`--reglength=8`, Standard aller Skripte); nicht nachfragen, nur auf Ansage ändern. Sie muss
+  zur Studierendenliste passen, sonst wird bei der Auswertung niemand zugeordnet
 - **Ausgabe:** Papier (Standard), Moodle, Quiz
 
 Das Datum nie raten oder auf „heute“ stehen lassen. Es bildet zusammen mit der laufenden Nummer
@@ -72,7 +73,8 @@ Achte auf:
 - **Stoffbezug:** Das Konzept kommt im Buchkapitel vor, mit derselben Notation.
 - **Unabhängigkeit:** Keine Aufgabe verrät die Antwort einer anderen; keine zwei prüfen dasselbe.
 - **Papiertauglichkeit:** keine Links, keine Verweise wie „Hinweise des Datenwerks“ oder „siehe oben“,
-  kein Code, dessen Ausgabe man nur am Rechner sieht.
+  kein Code, dessen Ausgabe man nur am Rechner sieht. (Den Standardpunkt „Hinweise des Datenwerks“ lässt
+  das PDF-Skript selbst weg; Aufgaben deswegen nicht ändern.)
 
 Mischung, sofern der Nutzer nichts anderes sagt: Aufgaben proportional zum Gewicht der Kapitel,
 etwa 15–20 % schwer, Rest normal, keine trivialen; Verstehen, Anwenden, Rechnen und Beurteilen
@@ -159,7 +161,7 @@ diese Fassung bereits gedruckt oder verteilt wurde, und friere sie im Zweifel zu
 
 Sieh dir danach die PDFs wirklich an (`pdftoppm -r 70 -png`, dann die Bilder lesen):
 
-- Deckblatt: Titel, Datum, Stellen der Matrikelnummer. Bearbeitungszeit und Hilfsmittel druckt
+- Deckblatt: Titel, Datum, 8 Stellen der Matrikelnummer. Bearbeitungszeit und Hilfsmittel druckt
   `klausur_pdf.R` nicht: dem Nutzer sagen, dass er sie ansagen oder auf ein Beiblatt setzen muss
 - Abbildungen und Tabellen stehen bei ihrer Aufgabe, nichts läuft über den Rand
 - keine Aufgabe ist ungünstig über Seiten zerrissen
@@ -167,8 +169,9 @@ Sieh dir danach die PDFs wirklich an (`pdftoppm -r 70 -png`, dann die Bilder les
   `klausur_latex_kopf` und `klausur_bilder_sichern()` in `klausuren/klausur_aufgaben.R`. Stimmt
   trotzdem etwas nicht, dort ansetzen und nicht in der einzelnen Aufgabe
 - Kopfzeile jeder Seite: Titel und Klausur-ID
-- Umfang: Seiten je Variante. `exams2nops` hängt leere Seiten für Notizen an; bei kurzen Klausuren
-  können das mehr sein als Aufgabenseiten. Melden, falls Papier gespart werden soll (Argument `blank`). Ungerade Seitenzahl heißt beim Duplexdruck mehrerer Klausuren in
+- Umfang: Seiten je Variante. Ohne `--leerseiten=<Zahl>` hängt `exams2nops` halb so viele leere Seiten
+  an, wie es Aufgaben gibt, oft mehr als nötig. Zwei bis drei reichen meist; so wählen, dass die Seitenzahl
+  gerade ist, und dem Nutzer nennen. Ungerade Seitenzahl heißt beim Duplexdruck mehrerer Klausuren in
   einem Auftrag: Leerseite einfügen.
 
 Sieh je Variante mindestens zwei Aufgaben mit Zahlensätzen oder Mischung durch und vergleiche sie mit

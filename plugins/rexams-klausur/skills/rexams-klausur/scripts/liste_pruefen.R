@@ -24,6 +24,7 @@ liste <- klausur_finden(positional()[1], repo)
 setwd(repo)
 pfade <- suppressWarnings(klausur_aufgaben(liste))
 klausur_bilder_sichern()  # wie klausur_pdf.R
+klausur_webhinweise_entfernen()
 struktur <- klausur_struktur(liste)$info
 privat <- privat_melden(repo)
 tab <- tabelle_lesen(repo, privat)
