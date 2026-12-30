@@ -1,6 +1,6 @@
 {
   "name": "rexams-klausur",
-  "description": "Klausuren mit R/exams aus einer Aufgabensammlung zusammenstellen, prüfen, rendern und als Original einfrieren",
+  "description": "Klausuren mit R/exams aus einer Aufgabensammlung zusammenstellen, prüfen, rendern, mit Bericht abschließen und als Original einfrieren",
   "author": {
     "name": "Sebastian Sauer",
     "url": "https://github.com/sebastiansauer"

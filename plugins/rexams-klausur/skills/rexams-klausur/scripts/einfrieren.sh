@@ -34,14 +34,21 @@ compgen -G "$render/*.pdf" >/dev/null || { echo "Keine PDFs in $render" >&2; exi
 [[ ! -e "$ziel" ]] || { echo "Gibt es schon, nichts geändert: $ziel" >&2; exit 1; }
 
 # Erst alle Aufgaben suchen, dann schreiben: kein halbes Original
-aufgaben=$(sed 's/#.*$//' "$liste" | tr -d '\r' | awk 'NF {print $1}')
+# Offene Fragen stehen in einer zweiten Liste daneben, falls es welche gibt
+listen=("$liste")
+offen="${liste%.txt}-offen.txt"
+if [[ -f "$offen" ]]; then
+  listen+=("$offen")
+  [[ -f "$render/$name-offen.pdf" ]] || { echo "Blatt mit den offenen Fragen fehlt: $render/$name-offen.pdf (offene_fragen.R)" >&2; exit 1; }
+fi
+aufgaben=$(sed 's/#.*$//' "${listen[@]}" | tr -d '\r' | awk 'NF {print $1}')
 while read -r pfad; do
   [[ -f "$repo/$pfad" || -f "$privat/$pfad" ]] || { echo "Aufgabe fehlt: $pfad" >&2; exit 1; }
 done <<< "$aufgaben"
 
 mkdir -p "$ziel/aufgaben"
 cp -r "$render"/. "$ziel"/
-cp "$liste" "$ziel/$name.txt"
+cp "${listen[@]}" "$ziel"/
 # Ganze Aufgabenordner kopieren (Bilder, Daten), ohne Render-Reste
 while read -r pfad; do
   ordner=$(dirname "$pfad")

@@ -8,11 +8,15 @@
 #                       (sonst Spalte Statistik1 der aufgaben_tabelle.tsv)
 #   --kapitel=<regex>   nur diese Kapitel; mehrere mit |, jedes einzeln nennen
 #                       ('0350|0400|0500', kein von-bis)
+#   --stoff=<pfad>      alle Kapitel dieses Quarto-Buchs außer Organisatorischem und
+#                       Anhang (aus _quarto.yml); statt --kapitel
 #   --ohne-kapitel      nur Aufgaben, die keinem Kapitel zugeordnet sind
 #   --schwierigkeit=<s> normal, schwer oder trivial
 #   --thema=<regex>     Suche in Name und Kategorien
 #   --nicht-in=<regex>  Aufgaben ausschließen, deren Spalte "klausuren" passt;
 #                       --nicht-in=. schließt alle schon verwendeten aus
+#   --offen             nur offene Fragen mit kurzer Antwort (num, string) im
+#                       R/exams-Format
 #   --alle-typen        auch num, mchoice ... (Standard: nur schoice, wegen NOPS)
 #   --mit-trivial       auch triviale Aufgaben
 #   --ohne-paper        auch Aufgaben, die einen Computer brauchen
@@ -29,17 +33,35 @@
 skript <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))
 source(file.path(dirname(normalizePath(skript)), "gemeinsam.R"))
 optionen_pruefen(c("repo", "buch", "kapitel", "thema", "nicht-in",
-                   "ohne-kapitel", "schwierigkeit", "alle-typen", "mit-trivial", "ohne-paper"))
+                   "stoff", "offen", "ohne-kapitel", "schwierigkeit", "alle-typen", "mit-trivial", "ohne-paper"))
 repo <- repo_finden()
 buch <- opt("buch")
 if (!is.null(buch)) buch <- normalizePath(path.expand(buch), mustWork = TRUE)
+stoff_pfad <- opt("stoff")
+if (!is.null(stoff_pfad)) stoff_pfad <- normalizePath(path.expand(stoff_pfad), mustWork = TRUE)
 setwd(repo)
 source("klausuren/klausur_aufgaben.R")
 
 privat <- privat_melden(repo)
 tab <- tabelle_lesen(repo, privat)
 tab <- tab[tab$buggy != "ja" & !is.na(klausur_pfade_finden(tab$pfad, repo, privat)), ]
-if (!schalter("alle-typen")) tab <- tab[tab$extype == "schoice", ]
+if (!is.null(opt("stoff"))) {
+  if (!is.null(opt("kapitel")) || schalter("ohne-kapitel")) {
+    stop("--stoff nicht zusammen mit --kapitel oder --ohne-kapitel.", call. = FALSE)
+  }
+  stoff <- stoff_kapitel(stoff_pfad)
+  message("Stoff: ", paste(stoff, collapse = ", "))
+}
+if (schalter("offen")) {
+  tab <- tab[tab$extype %in% c("num", "string"), ]
+  # Viele ältere offene Aufgaben haben noch "## Aufgabe": R/exams liest sie nicht
+  lesbar <- vapply(klausur_pfade_finden(tab$pfad, repo, privat), function(p) {
+    z <- readLines(p, warn = FALSE, encoding = "UTF-8")
+    any(grepl("^Question\\s*$", z)) && any(grepl("^Solution\\s*$", z))
+  }, NA)
+  if (any(!lesbar)) message(sum(!lesbar), " offene Aufgaben ausgelassen: nicht im R/exams-Format (Question/Solution)")
+  tab <- tab[lesbar, ]
+} else if (!schalter("alle-typen")) tab <- tab[tab$extype == "schoice", ]
 tab$schwierigkeit[tab$schwierigkeit == ""] <- "normal"
 if (!is.null(opt("schwierigkeit"))) {
   tab <- tab[tab$schwierigkeit == opt("schwierigkeit"), ]
@@ -65,6 +87,9 @@ tab$klausuren <- paste0(tab$klausuren,
 
 if (!is.null(opt("kapitel"))) {
   tab <- tab[grepl(opt("kapitel"), tab$kapitel, ignore.case = TRUE), ]
+}
+if (!is.null(stoff_pfad)) {
+  tab <- tab[vapply(strsplit(tab$kapitel, ","), function(k) any(k %in% stoff), NA), ]
 }
 if (schalter("ohne-kapitel")) {
   tab <- tab[tab$kapitel %in% c("", "keines"), ]

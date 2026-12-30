@@ -86,6 +86,7 @@ if (n > 1) {
     "\\item Wer umgesetzt wird, behält das Exemplar, sofern kein Nachbar dieselbe Variante hat.",
     "\\item Ersatzexemplar: dieselbe Variante ausgeben und den alten Bogen einziehen.",
     "\\item Matrikelnummer eintragen \\emph{und} ankreuzen lassen. Im Feld mit der Klausur-ID nichts schreiben.\\end{itemize}",
+    if (file.exists(file.path(k$ordner, paste0(k$name, "-offen.pdf")))) c("\\textbf{Offene Fragen:} eigenes Blatt, für alle gleich. Je Person eines austeilen, getrennt vom Antwortbogen einsammeln; Name und Matrikelnummer müssen darauf stehen.\\par"),
     kopien), "-austeilen.pdf")
 }
 

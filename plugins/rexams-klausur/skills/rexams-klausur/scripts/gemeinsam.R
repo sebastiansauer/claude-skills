@@ -153,3 +153,37 @@ klausur_laden <- function(ordner) {
 als_buchstaben <- function(s) {
   vapply(strsplit(s, ""), function(z) paste(letters[which(z == "1")], collapse = ""), "")
 }
+
+# Kapitel, die zum Stoff eines Quarto-Buchs gehören: alles aus _quarto.yml außer
+# Startseite, Organisatorischem, Literatur und Anhang. Auskommentierte Kapitel
+# fehlen, weil sie nicht im Buch erscheinen. Rückgabe: Namen ohne .qmd
+stoff_kapitel <- function(buch) {
+  yml <- file.path(path.expand(buch), "_quarto.yml")
+  if (!file.exists(yml)) stop("Kein Quarto-Buch (_quarto.yml fehlt): ", buch, call. = FALSE)
+  sammeln <- function(x) {
+    if (is.character(x)) return(x)
+    unlist(lapply(x, function(e) {
+      if (!is.list(e)) return(e)
+      if (grepl("^(Anhang|Appendi)", paste(e$part, ""), ignore.case = TRUE)) return(NULL)
+      if (!is.null(e$chapters)) sammeln(e$chapters) else e$file
+    }))
+  }
+  k <- sub("\\.qmd$", "", basename(sammeln(yaml::read_yaml(yml)$book$chapters)))
+  k <- k[!grepl("^index$|^references$|(^|-)orga", k)]
+  if (!length(k)) stop("Keine Kapitel in ", yml, call. = FALSE)
+  k
+}
+
+# Offene Fragen stehen in einer zweiten Liste neben der Klausurliste:
+# <name>.txt -> <name>-offen.txt. Rückgabe: Pfad oder NULL
+offene_liste <- function(liste) {
+  f <- sub("\\.txt$", "-offen.txt", liste)
+  if (file.exists(f)) f else NULL
+}
+
+# Schwierigkeit als Zahl: leicht (trivial) 0, mittel (normal) 1, schwer 2
+STUFEN <- c(trivial = 0, normal = 1, schwer = 2)
+stufen_lesen <- function(pfade, tab) {
+  s <- tab$schwierigkeit[match(klausur_pfad_kurz(pfade), tab$pfad)]
+  ifelse(is.na(s), "?", ifelse(s == "", "normal", s))
+}

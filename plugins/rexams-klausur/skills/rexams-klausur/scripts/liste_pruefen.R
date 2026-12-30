@@ -1,7 +1,11 @@
 # Prüft eine Klausurliste inhaltlich und formal, bevor gerendert wird.
 #
 #   Rscript liste_pruefen.R <liste> [--repo=<pfad>] [--nicht-in=<regex>]
+#           [--schwierigkeit=1.3:1.7]
 #
+# Gibt es daneben <liste>-offen.txt (offene Fragen), wird sie mitgeprüft.
+# --schwierigkeit: Zielbereich des Mittelwerts (leicht 0, mittel 1, schwer 2)
+#   über beide Listen; außerhalb gibt es einen Hinweis.
 # --nicht-in: Steht eine Aufgabe in einer passenden Klausurliste oder
 #   Prüfungskategorie, ist das ein Fehler statt eines Hinweises ("." = alle).
 #
@@ -14,33 +18,58 @@
 
 skript <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))
 source(file.path(dirname(normalizePath(skript)), "gemeinsam.R"))
-optionen_pruefen(c("repo", "nicht-in"))
+optionen_pruefen(c("repo", "nicht-in", "schwierigkeit"))
 if (length(positional()) != 1) {
   stop("Aufruf: Rscript liste_pruefen.R <liste> [--repo=<pfad>]", call. = FALSE)
 }
+ziel <- suppressWarnings(as.numeric(strsplit(opt("schwierigkeit", "1.3:1.7"), ":")[[1]]))
+if (length(ziel) != 2 || anyNA(ziel) || ziel[1] > ziel[2]) stop("--schwierigkeit braucht von:bis, z. B. 1.3:1.7", call. = FALSE)
 repo <- repo_finden()
 source(file.path(repo, "klausuren", "klausur_aufgaben.R"))
 liste <- klausur_finden(positional()[1], repo)
 setwd(repo)
 pfade <- suppressWarnings(klausur_aufgaben(liste))
+struktur <- klausur_struktur(liste)$info
+offen_txt <- offene_liste(liste)
+n_offen <- 0L
+if (!is.null(offen_txt)) {
+  offen <- suppressWarnings(klausur_aufgaben(offen_txt))
+  n_offen <- length(offen)
+  pfade <- c(pfade, offen)
+  struktur <- rbind(struktur, klausur_struktur(offen_txt)$info)
+}
+ist_offen <- seq_along(pfade) > length(pfade) - n_offen
 klausur_bilder_sichern()  # wie klausur_pdf.R
 klausur_webhinweise_entfernen()
-struktur <- klausur_struktur(liste)$info
 privat <- privat_melden(repo)
 tab <- tabelle_lesen(repo, privat)
 andere <- listen_uebersicht(repo, privat)
-andere <- andere[andere$klausur != sub("\\.txt$", "", basename(liste)), ]
+andere <- andere[!andere$klausur %in% sub("\\.txt$", "", basename(c(liste, offen_txt))), ]
 
 fehler <- hinweise <- character()
-stufe <- character(length(pfade))
+if (anyDuplicated(pfade)) fehler <- paste("in beiden Listen:", klausur_name(pfade[duplicated(pfade)]))
+stufe <- stufen_lesen(pfade, tab)
 
-pruefe <- function(p) {
+text_da <- function(x) any(nzchar(trimws(x)))
+pruefe <- function(p, offen) {
   set.seed(1)
   x <- suppressMessages(suppressWarnings(exams::xexams(
     p, driver = list(sweave = list(quiet = TRUE), read = NULL))))[[1]][[1]]
   f <- h <- character()
+  if (offen) {
+    if (!x$metainfo$type %in% c("num", "string")) f <- paste0("Typ ", x$metainfo$type, ", offene Fragen brauchen num oder string")
+    if (!text_da(x$question)) f <- c(f, "Fragetext fehlt (Question/Solution statt ## Aufgabe?)")
+    if (!text_da(x$solution)) f <- c(f, "Musterlösung fehlt")
+    kurz <- as.character(x$metainfo$solution)
+    if (!text_da(kurz)) f <- c(f, "exsolution ist leer: Es fehlt die kurze Antwort")
+    else if (max(nchar(kurz)) > 60) h <- "Antwort ist lang; offene Fragen sollen mit einer Zahl oder wenigen Wörtern zu beantworten sein"
+    if (any(grepl("<embed|<img|<div class=\"figure", c(x$question, x$solution)))) {
+      f <- c(f, "Abbildung geht im PDF verloren (HTML statt Markdown)")
+    }
+    return(list(f = f, h = h))
+  }
   if (!x$metainfo$type %in% c("schoice", "mchoice")) {
-    return(list(f = paste0("Typ ", x$metainfo$type, ", NOPS braucht schoice"), h = h))
+    return(list(f = paste0("Typ ", x$metainfo$type, ", NOPS braucht schoice; offene Fragen gehören in <liste>-offen.txt"), h = h))
   }
   optionen <- trimws(x$questionlist)
   richtig <- x$metainfo$solution
@@ -80,11 +109,10 @@ pruefe <- function(p) {
 for (i in seq_along(pfade)) {
   p <- klausur_pfad_kurz(pfade[i])
   kurz <- sprintf("%2d %s", i, klausur_name(p))
-  e <- tryCatch(pruefe(pfade[i]), error = function(e) {
+  e <- tryCatch(pruefe(pfade[i], ist_offen[i]), error = function(e) {
     list(f = paste("Render-Fehler:", conditionMessage(e)), h = character())
   })
   z <- tab[tab$pfad == p, ][1, ]
-  stufe[i] <- if (is.na(z$pfad)) "?" else if (z$schwierigkeit == "") "normal" else z$schwierigkeit
   if (is.na(z$pfad)) {
     e$h <- c(e$h, "keine Zeile in aufgaben_tabelle.tsv")
   } else {
@@ -106,8 +134,15 @@ for (i in seq_along(pfade)) {
   if (length(e$h)) hinweise <- c(hinweise, paste0(kurz, ": ", e$h))
 }
 
-cat(length(pfade), "Aufgaben\n\nAbschnitt x Schwierigkeit:\n")
+cat(length(pfade), "Aufgaben, davon", n_offen, "offen\n\nAbschnitt x Schwierigkeit:\n")
 print(table(factor(struktur$abschnitt, unique(struktur$abschnitt)), stufe))
+mittel <- mean(STUFEN[stufe], na.rm = TRUE)
+cat(sprintf("\nSchwierigkeit im Mittel: %.2f (leicht 0, mittel 1, schwer 2; Ziel %.1f bis %.1f)\n", mittel, ziel[1], ziel[2]))
+if (any(stufe == "?")) cat("Ohne Einstufung, nicht mitgezählt:", sum(stufe == "?"), "\n")
+if (!is.nan(mittel) && (mittel < ziel[1] || mittel > ziel[2])) {
+  hinweise <- c(hinweise, sprintf("Schwierigkeit %.2f liegt außerhalb von %.1f bis %.1f; für %.1f braucht es ohne triviale Aufgaben mindestens %d schwere",
+    mittel, ziel[1], ziel[2], ziel[1], ceiling(round((ziel[1] - 1) * length(pfade), 6))))
+}
 cat("\nHINWEISE:", length(hinweise), "\n")
 if (length(hinweise)) cat(paste0("  ", hinweise, "\n"), sep = "")
 cat("\nFEHLER:", length(fehler), "\n")
