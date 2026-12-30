@@ -1,7 +1,7 @@
 # Prüft eine Klausurliste inhaltlich und formal, bevor gerendert wird.
 #
 #   Rscript liste_pruefen.R <liste> [--repo=<pfad>] [--nicht-in=<regex>]
-#           [--schwierigkeit=1.3:1.7]
+#           [--schwierigkeit=1.2:1.5]
 #
 # Offene Fragen (string, num): höchstens 3, am Ende der Liste, kurze Antwort.
 # --schwierigkeit: Zielbereich des Mittelwerts (leicht 0, mittel 1, schwer 2)
@@ -13,8 +13,8 @@
 #   nicht 2 bis 5 Optionen, nicht genau eine richtige Option, doppelte Optionen,
 #   Abbildung geht im PDF verloren.
 # Hinweise (Exit-Code 0): trivial/buggy, schon in anderer Klausurliste,
-#   braucht Computer, richtige Option fällt durch Länge auf, HTML oder Weblink
-#   im Text.
+#   braucht Computer, lange Tabelle (über 10 Zeilen), richtige Option fällt durch
+#   Länge auf, HTML oder Weblink im Text.
 
 skript <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))
 source(file.path(dirname(normalizePath(skript)), "gemeinsam.R"))
@@ -22,8 +22,8 @@ optionen_pruefen(c("repo", "nicht-in", "schwierigkeit"))
 if (length(positional()) != 1) {
   stop("Aufruf: Rscript liste_pruefen.R <liste> [--repo=<pfad>]", call. = FALSE)
 }
-ziel <- suppressWarnings(as.numeric(strsplit(opt("schwierigkeit", "1.3:1.7"), ":")[[1]]))
-if (length(ziel) != 2 || anyNA(ziel) || ziel[1] > ziel[2]) stop("--schwierigkeit braucht von:bis, z. B. 1.3:1.7", call. = FALSE)
+ziel <- suppressWarnings(as.numeric(strsplit(opt("schwierigkeit", "1.2:1.5"), ":")[[1]]))
+if (length(ziel) != 2 || anyNA(ziel) || ziel[1] > ziel[2]) stop("--schwierigkeit braucht von:bis, z. B. 1.2:1.5", call. = FALSE)
 repo <- repo_finden()
 source(file.path(repo, "klausuren", "klausur_aufgaben.R"))
 liste <- klausur_finden(positional()[1], repo)
@@ -41,12 +41,27 @@ andere <- andere[andere$klausur != sub("\\.txt$", "", basename(liste)), ]
 fehler <- hinweise <- character()
 stufe <- stufen_lesen(pfade, tab)
 
+# Datenzeilen der längsten Tabelle: Markdown (ohne Kopf und Trennlinie) oder
+# gedruckter Datensatz ("## 12 ..."), bei Tibbles samt "... more rows"
+tabellenzeilen <- function(text) {
+  z <- unlist(strsplit(text, "\n"))
+  laengste <- function(treffer) { r <- rle(treffer); max(0, r$lengths[r$values]) }
+  mehr <- regmatches(z, regexpr("[0-9,]+(?= more rows)", z, perl = TRUE))
+  max(laengste(grepl("^\\s*\\|.*\\|", z)) - 2,
+      laengste(grepl("^\\s*## +[0-9]+ +\\S", z)) + max(0, as.numeric(gsub(",", "", mehr))))
+}
+tabelle_hinweis <- function(text) {
+  n <- tabellenzeilen(text)
+  if (n > 10) sprintf("lange Tabelle (%d Zeilen): ohne Computer lösbar?", n)
+}
+
 text_da <- function(x) any(nzchar(trimws(x)))
 pruefe <- function(p) {
   set.seed(1)
   x <- suppressMessages(suppressWarnings(exams::xexams(
     p, driver = list(sweave = list(quiet = TRUE), read = NULL))))[[1]][[1]]
-  f <- h <- character()
+  f <- character()
+  h <- as.character(tabelle_hinweis(x$question))
   if (x$metainfo$type %in% OFFEN) {  # kommt auf den Freitextbogen
     if (!text_da(x$question)) f <- c(f, "Fragetext fehlt (Question/Solution statt ## Aufgabe?)")
     if (!text_da(x$solution)) f <- c(f, "Musterlösung fehlt")

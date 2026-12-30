@@ -1,7 +1,7 @@
 # Bericht über eine fertig gerenderte Klausur (Markdown, VERTRAULICH).
 #
 #   Rscript bericht.R <liste> [--repo=<pfad>] [--buch=<pfad>] [--zeit=60]
-#           [--hilfsmittel=<text>] [--schwierigkeit=1.3:1.7]
+#           [--hilfsmittel=<text>] [--schwierigkeit=1.2:1.5]
 #
 # Schreibt <liste>-bericht.md in den Ausgabeordner von klausur_pdf.R
 # (pdf/<liste>/), damit der Bericht mit eingefroren wird. Alle Zahlen stammen aus
@@ -17,7 +17,7 @@ skript <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)
 source(file.path(dirname(normalizePath(skript)), "gemeinsam.R"))
 optionen_pruefen(c("repo", "buch", "zeit", "hilfsmittel", "schwierigkeit"))
 zeit <- suppressWarnings(as.numeric(opt("zeit", "60")))
-zielber <- suppressWarnings(as.numeric(strsplit(opt("schwierigkeit", "1.3:1.7"), ":")[[1]]))
+zielber <- suppressWarnings(as.numeric(strsplit(opt("schwierigkeit", "1.2:1.5"), ":")[[1]]))
 if (length(positional()) != 1 || is.na(zeit) || zeit <= 0 || length(zielber) != 2 || anyNA(zielber)) {
   stop("Aufruf: Rscript bericht.R <liste> [--repo=] [--buch=] [--zeit=60] [--hilfsmittel=] [--schwierigkeit=von:bis]", call. = FALSE)
 }

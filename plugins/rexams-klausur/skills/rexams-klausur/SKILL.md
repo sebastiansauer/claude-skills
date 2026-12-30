@@ -39,11 +39,12 @@ bevor du Aufgaben suchst. Bei Änderungen an einer bestehenden Klausur entfällt
 |---|---|
 | Stoff | „Start Bayes“: alle Kapitel außer Organisatorischem und Anhang; ebenso wählbar: „Statistik1“ |
 | Aufgaben | ca. 24 bei 60 Minuten (2.5 Minuten je Aufgabe; bei anderer Zeit entsprechend) |
+| Verteilung | frei; gleichmäßig über die Kapitel ist erlaubt, aber kein Muss |
 | Aufgabentypen | ca. 2 offene Fragen mit kurzer Antwort (z. B. eine Zahl, wie `krebs1`), sonst Single-Choice |
-| Schwierigkeit | mittel bis hoch: Mittelwert ca. 1.3–1.7 (leicht 0, mittel 1, schwer 2) |
+| Schwierigkeit | mittel bis leicht erhöht: Mittelwert ca. 1.3 reicht (leicht 0, mittel 1, schwer 2) |
 | Varianten | 4 |
 | Format | PDF mit R/exams (Scanbogen); auf Wunsch zusätzlich Moodle oder Quiz |
-| Hilfsmittel | Taschenrechner, kein R |
+| Hilfsmittel | nur Taschenrechner: jede Aufgabe ist ohne Computer lösbar, keine langen Datentabellen |
 | Punkte | 0 oder 1 je Aufgabe, auch bei offenen Fragen; keine Teilpunkte (fest) |
 
 Ohne Default, also immer erfragen, wenn nicht schon genannt: **Klausurdatum**, Titel
@@ -100,13 +101,23 @@ Achte auf:
 - **Richtigkeit:** Löse sie selbst. Genau eine Option ist richtig, die anderen sind wirklich falsch.
 - **Stoffbezug:** Das Konzept kommt im Buchkapitel vor, mit derselben Notation.
 - **Unabhängigkeit:** Keine Aufgabe verrät die Antwort einer anderen; keine zwei prüfen dasselbe.
+- **Ohne Computer lösbar** (Default, gilt auch für offene Fragen): Papier, Stift und Taschenrechner genügen, in
+  der üblichen Zeit je Aufgabe. Aufgaben mit langen Datentabellen (Richtwert: mehr als 10 Zeilen) scheiden aus,
+  ebenso solche, für die man Daten laden, Code ausführen oder simulieren muss. Fertige R-Ausgaben oder
+  kurzen Code zu deuten ist erlaubt. Rechne beim Lösen selbst nur mit dem, was ein Taschenrechner kann;
+  Quantile oder Verteilungswerte müssen in der Aufgabe stehen. Die Kategorie `paper` allein ist kein Beleg.
 - **Papiertauglichkeit:** keine Links, keine Verweise wie „Hinweise des Datenwerks“ oder „siehe oben“,
   kein Code, dessen Ausgabe man nur am Rechner sieht. (Den Standardpunkt „Hinweise des Datenwerks“ lässt
   das PDF-Skript selbst weg; Aufgaben deswegen nicht ändern.)
 
-Mischung, sofern der Nutzer nichts anderes sagt: Aufgaben proportional zum Gewicht der Kapitel, keine
-trivialen, und so viele schwere, dass der Mittelwert der Schwierigkeit bei ca. 1.3–1.7 liegt. Ohne
-triviale Aufgaben ist das ein Anteil von 30–70 % schweren, bei 24 Aufgaben 8 bis 16; Verstehen, Anwenden, Rechnen und Beurteilen
+**Verteilung über den Stoff:** Die Aufgaben dürfen gleichmäßig über die Kapitel verteilt sein, müssen es
+aber nicht. Schwerpunkte und Kapitel ohne Aufgabe sind in Ordnung; gute, passend schwere Aufgaben gehen vor.
+Nimm keine schwächere Aufgabe, nur um ein Kapitel abzudecken. Wünscht der Nutzer eine bestimmte
+Verteilung, gilt diese.
+
+Mischung, sofern der Nutzer nichts anderes sagt: keine trivialen, und so viele schwere, dass der
+Mittelwert der Schwierigkeit bei ca. 1.3 liegt (1.2–1.5 ist in Ordnung, mehr ist nicht nötig). Ohne
+triviale Aufgaben sind das rund 30 % schwere, bei 24 Aufgaben etwa 7; Verstehen, Anwenden, Rechnen und Beurteilen
 gemischt. Einige kurze Begriffsfragen mittlerer Schwierigkeit bleiben als Durchfallschutz. Nicht die letzte Klausur kopieren.
 Aufgaben aus Probe- und Übungsklausuren kennen die Studierenden schon: nur auf Wunsch aufnehmen.
 
@@ -128,7 +139,9 @@ werden. Bei Zahlen muss die Aufgabe klar sagen, wie zu runden ist, sonst dem Nut
 
 ## 3. Lücken schließen
 
-Gibt es für ein Kapitel zu wenig passende Aufgaben, melde das: Kapitel, was fehlt, je Lücke ein
+Ein Kapitel ohne Aufgabe ist noch keine Lücke. Reichen die passenden Aufgaben aber insgesamt, für die
+gewünschte Schwierigkeit oder für ein vom Nutzer gewünschtes Thema nicht, melde das: Thema,
+was fehlt, je Lücke ein
 Vorschlag in einem Satz (Konzept, Fragetyp). **Schreibe erst nach dem OK des Nutzers.** Neue
 Aufgaben entstehen nach den Regeln von `schoice-aus-text`
 (`~/.claude/commands/schoice-aus-text.md`), aber mit Ort und Format aus `REPO/CLAUDE.md`:
@@ -137,7 +150,7 @@ Aufgaben für eine echte Klausur kommen nach `PRIVAT/posts/`, mit einer Zeile in
 `PRIVAT/aufgaben_tabelle.tsv` (gleiche Spalten wie in `REPO`, `blog = nein`, Grund: Klausur).
 In der Liste steht trotzdem nur `posts/<slug>/<slug>.rmd`, dann bleibt sie nach dem Umzug gültig.
 
-Zeige dem Nutzer jede neue Aufgabe vollständig. Fachliche Richtigkeit bestätigt er, nicht du.
+Auch neue Aufgaben müssen ohne Computer lösbar sein (Abschnitt 2). Zeige dem Nutzer jede vollständig. Fachliche Richtigkeit bestätigt er, nicht du.
 
 ### Zahlensätze gegen Zuflüstern
 
@@ -183,9 +196,12 @@ Rscript SKILL/scripts/liste_pruefen.R <name> --repo=REPO --nicht-in=.
 Rscript REPO/klausuren/klausur_html.R <name>
 ```
 
-Die Prüfung nennt den Mittelwert der Schwierigkeit; ein anderes Ziel mit `--schwierigkeit=von:bis`.
+Die Prüfung nennt den Mittelwert der Schwierigkeit; Zielbereich ist 1.2 bis 1.5, ein anderer mit `--schwierigkeit=von:bis`
+(auch bei `bericht.R` angeben).
 `--nicht-in=.` macht schon verwendete Aufgaben zum Fehler; weglassen, wenn sie erlaubt sind.
-Behebe alle FEHLER. Gehe jeden HINWEIS durch und nenne dem Nutzer die, die bleiben. Dann lege ihm
+Behebe alle FEHLER. Tausche Aufgaben aus, die einen Computer brauchen, sofern der Nutzer keinen erlaubt hat;
+die Hinweise „nicht als paper markiert“ und „lange Tabelle“ sind Verdachtsfälle dafür.
+Gehe jeden HINWEIS durch und nenne dem Nutzer die, die bleiben. Dann lege ihm
 die Auswahl als Tabelle vor (Nr., Kapitel, Aufgabe, Typ, was sie prüft, Schwierigkeit), mit dem Mittelwert der Schwierigkeit und den Links
 zur HTML-Durchsicht, und **warte auf sein OK**, bevor du die Papierfassung erzeugst.
 
@@ -283,7 +299,8 @@ der Nutzer den alten Ordner freigeben.
 ## 7. Bericht schreiben
 
 Jede Klausur endet mit einem Bericht. Schreibe zuerst `KLAUSUR/<name>-beurteilung.md` (halbe Seite, ohne
-Überschrift): Ist der Stoff abgedeckt und was fehlt bewusst? Passen Schwierigkeit und Zeit? Welche
+Überschrift): Wo liegen die Schwerpunkte, welche Kapitel kommen nicht vor (kein Mangel, nur nennen)?
+Passen Schwierigkeit und Zeit? Welche
 Aufgaben sind neu oder heikel? Welche Entscheidungen hat der Nutzer getroffen, welche Hinweise bleiben
 offen, was wurde nicht geprüft? Nichts behaupten, was du nicht geprüft hast. Dann:
 
