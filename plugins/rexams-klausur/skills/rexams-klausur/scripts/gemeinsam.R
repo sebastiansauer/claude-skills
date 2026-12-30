@@ -211,6 +211,9 @@ stoff_kapitel <- function(buch) {
 
 # Offene Fragen (Freitextbogen von exams2nops): Zahl oder kurzer Text
 OFFEN <- c("string", "num")
+# Keine Teilpunkte: Auf dem Freitextbogen zählt nur das letzte der fünf Kästchen
+# (1 Punkt), alles andere 0. So auch nops_eval(string_points = STRING_PUNKTE).
+STRING_PUNKTE <- c(0, 0, 0, 0, 1)
 # Musterantwort als Text, bei Zahlen mit Toleranz: "0.08 (± 0.01)"
 kurzantwort <- function(m) {
   s <- paste(as.character(m$solution), collapse = " / ")

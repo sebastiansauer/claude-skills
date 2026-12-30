@@ -61,10 +61,10 @@ tex_formel <- function(x) gsub("~", "\\textasciitilde{}", tex(x), fixed = TRUE)
 text_zeilen <- if (length(k$freitext_nr)) c(
   "\\textbf{Freitextaufgaben} (Kurzantwort; Bewertungshinweise stehen in den Lösungen)\\par\\smallskip",
   sprintf("\\begin{tabular}{l%s}\\toprule Variante%s \\\\ \\midrule", strrep(sprintf("p{%dmm}", 140L %/% length(k$freitext_nr)), length(k$freitext_nr)),
-          paste0(" & Aufgabe ", k$freitext_nr, " (", k$punkte[k$freitext_nr], " Punkte)", collapse = "")),
+          paste0(" & Aufgabe ", k$freitext_nr, collapse = "")),
   sprintf("%d & %s \\\\", seq_len(n), apply(k$freitext, 2, function(z) paste(tex_formel(z), collapse = " & "))),
   "\\bottomrule\\end{tabular}\\par\\smallskip",
-  "Auf dem Freitextbogen je Aufgabe ein Kästchen ankreuzen, von links: 0, 25, 50, 75, 100\\,\\% der Punkte. Kein Kreuz zählt als 0.")
+  "Auf dem Freitextbogen je Aufgabe: richtig = \\textbf{letztes Kästchen (ganz rechts)} ankreuzen, 1 Punkt. Falsch oder leer = nichts ankreuzen, 0 Punkte. Teilpunkte gibt es nicht.")
 zeilen <- sprintf("%d & %s \\\\", seq_len(nrow(b)), apply(b, 1, function(z) paste0("\\textbf{", z, "}", collapse = " & ")))
 trenner <- seq_len(nrow(b)) %% 5 == 0 & seq_len(nrow(b)) < nrow(b)
 zeilen[trenner] <- paste0(zeilen[trenner], " \\midrule")

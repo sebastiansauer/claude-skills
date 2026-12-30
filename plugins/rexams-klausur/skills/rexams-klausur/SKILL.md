@@ -44,7 +44,7 @@ bevor du Aufgaben suchst. Bei Änderungen an einer bestehenden Klausur entfällt
 | Varianten | 4 |
 | Format | PDF mit R/exams (Scanbogen); auf Wunsch zusätzlich Moodle oder Quiz |
 | Hilfsmittel | Taschenrechner, kein R |
-| Punkte | 1 je Aufgabe, auch je offener Frage (fest) |
+| Punkte | 0 oder 1 je Aufgabe, auch bei offenen Fragen; keine Teilpunkte (fest) |
 
 Ohne Default, also immer erfragen, wenn nicht schon genannt: **Klausurdatum**, Titel
 und, wegen der offenen Fragen, die **Zahl der Prüflinge** (jedes Exemplar bekommt eine eigene ID); für den
@@ -233,9 +233,10 @@ Abschreiben nicht hilft: Muster `posts/krebstest-varianten-freitext/` in `PRIVAT
   **Vorher die Zahl der Prüflinge erfragen**, Reserve einrechnen.
 - Ausgabe ist je Variante eine Druckdatei `<name>-variante<v>.pdf` mit allen Exemplaren. Sie werden
   gedruckt, **nicht kopiert**. Eine andere Zahl ändert die Klausur-IDs: Probebögen neu erzeugen.
-- Die Lehrperson korrigiert von Hand und kreuzt je Aufgabe das erste (0 %) oder letzte Kästchen (100 %) an; 25, 50
-  und 75 % sind möglich, bei kurzen Antworten aber selten nötig. Ausgewertet wird mit
-  `nops_scan(…, string = TRUE)` für diese Blätter und `string_scans =` in `nops_eval()`.
+- **Keine Teilpunkte, nur 0 oder 1.** Die Lehrperson kreuzt bei einer richtigen Antwort das letzte der fünf
+  Kästchen (ganz rechts) an, sonst nichts. Ausgewertet wird mit `nops_scan(…, string = TRUE)` für diese
+  Blätter und unbedingt mit diesen Argumenten, denn R/exams vergibt sonst Teilpunkte:
+  `nops_eval(…, string_scans = …, string_points = c(0, 0, 0, 0, 1), eval = exams_eval(partial = FALSE, negative = FALSE))`
 - `generalprobe.R` prüft beide Blätter; beim echten Scan dürfen sie gemischt im Stapel liegen.
 
 ### Beiblätter und Generalprobe
@@ -330,7 +331,8 @@ offene Hinweise und was du nicht prüfen konntest. Für den Druck: die Dateien a
 Studierende sollen mit schwarzem Kugelschreiber kräftig ankreuzen, das scannt am zuverlässigsten.
 
 Für die Auswertung mit offenen Fragen: erst die Freitextbögen mit dem Handschlüssel korrigieren und die
-Kästchen ankreuzen, dann beide Bögen scannen. `nops_eval()` addiert die Punkte.
+Kästchen ankreuzen, dann beide Bögen scannen. `nops_eval()` addiert die Punkte (Argumente: siehe
+„Offene Fragen auf dem Freitextbogen“).
 
 Gib dem Nutzer für die Auswertung zwei Kontrollen mit: je Variante zwei Bögen mit dem Handschlüssel
 nachrechnen und die mittlere Punktzahl je Variante vergleichen. Liegt eine Variante weit unter den

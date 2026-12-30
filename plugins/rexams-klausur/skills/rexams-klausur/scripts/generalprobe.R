@@ -79,9 +79,9 @@ if (is.null(echt)) {
       h = 1.7 + runif(NROW(kreuze) * 4, -0.25, 0.25), seed = sample.int(1e6, 1))
     blaetter <- list(bogen(kreuze, voll, k$seite[exemplar[s]]))
     if (n_text) {
-      stufe <- sample(0:5, n_text, replace = TRUE)  # 0 = kein Kreuz, 1 bis 5 = 0 bis 100 %
+      stufe <- sample(0:5, n_text, replace = TRUE)  # 0 = kein Kreuz; nur das 5. Kästchen gibt den Punkt
       da <- which(stufe > 0)
-      punkte <- punkte + sum((stufe[da] - 1) / 4 * k$punkte[k$freitext_nr[da]])
+      punkte <- punkte + sum(STRING_PUNKTE[stufe[da]])
       # Freitextbogen: Vorderseite des zweiten Blatts, also zwei Seiten weiter
       blaetter[[2]] <- bogen(if (length(da)) cbind(sx(stufe[da]), sy(da)), NULL, k$seite[exemplar[s]] + 2L)
     }
@@ -176,6 +176,7 @@ if (any(unlesbar)) message("Nicht lesbar:\n  ", paste(substr(roh[unlesbar], 1, 6
 meldung <- character()
 erg <- withCallingHandlers(tryCatch({
   utils::capture.output(e <- nops_eval(register = register, solutions = k$rds, scans = file.path(arbeit, "nops_scan_1.zip"), string_scans = string_zip,
+                                       eval = exams_eval(partial = FALSE, negative = FALSE), string_points = STRING_PUNKTE,
                                        language = "de", interactive = FALSE, dir = arbeit))
   e
 }, error = function(e) { meldung <<- c(meldung, conditionMessage(e)); NULL }),
