@@ -30,10 +30,24 @@ repo_finden <- function() {
   normalizePath(repo)
 }
 
-tabelle_lesen <- function(repo) {
-  tab <- utils::read.delim(file.path(repo, "aufgaben_tabelle.tsv"),
-                           colClasses = "character", quote = "",
-                           encoding = "UTF-8")
+# Ohne privaten Ordner fehlen echte Klausuren im Abgleich: nicht still übergehen
+privat_melden <- function(repo) {
+  privat <- klausur_privat(repo)
+  message(if (is.null(privat)) {
+    "ACHTUNG: kein privater Ordner (rexams-exams), echte Klausuren werden nicht abgeglichen"
+  } else paste("Privater Ordner:", privat))
+  privat
+}
+
+# Tabelle der Aufgabensammlung, dazu die gleich aufgebaute Tabelle des privaten
+# Ordners mit den noch geheimen Aufgaben (falls vorhanden)
+tabelle_lesen <- function(repo, privat = NULL) {
+  dateien <- file.path(c(repo, privat), "aufgaben_tabelle.tsv")
+  dateien <- dateien[c(TRUE, file.exists(dateien[-1]))]
+  tab <- do.call(rbind, lapply(dateien, utils::read.delim,
+                               colClasses = "character", quote = "",
+                               encoding = "UTF-8"))
+  tab <- tab[!duplicated(tab$pfad), ]
   tab[is.na(tab)] <- ""
   tab
 }
@@ -72,13 +86,15 @@ kapitel_aus_buch <- function(buch, repo) {
 
 # Welche Aufgabe steckt in welcher Klausurliste? Wie klausuren_uebersicht(),
 # aber eine Liste mit fehlenden Aufgaben führt nur zu einer Warnung.
-# Braucht klausur_struktur() aus klausuren/klausur_aufgaben.R.
-listen_uebersicht <- function(repo) {
-  dateien <- list.files(file.path(repo, "klausuren"), "\\.txt$", full.names = TRUE)
+# Berücksichtigt auch die Listen im privaten Ordner.
+# Braucht die Funktionen aus klausuren/klausur_aufgaben.R.
+listen_uebersicht <- function(repo, privat = NULL) {
+  dateien <- c(list.files(file.path(repo, "klausuren"), "\\.txt$", full.names = TRUE),
+               klausur_listen_privat(privat))
   dateien <- dateien[basename(dateien) != "vorlage.txt"]
   teile <- lapply(dateien, function(d) {
     pfade <- klausur_struktur(d)$info$pfad
-    fehlt <- pfade[!file.exists(file.path(repo, pfade))]
+    fehlt <- pfade[is.na(klausur_pfade_finden(pfade, repo, privat))]
     if (length(fehlt)) {
       message("Achtung, ", basename(d), " nennt fehlende Aufgaben: ",
               paste(fehlt, collapse = ", "))

@@ -13,7 +13,7 @@
 # bekommt jede Position fest einen Abschnitt und eine Optionenzahl; gezogen
 # wird nur unter den Aufgaben, die dazu passen.
 #
-# Ergebnis in klausuren/pdf/<poolliste>-individuell/: Einzel-PDFs, eine
+# Ergebnis in pdf/<poolliste>-individuell/ neben der Liste: Einzel-PDFs, eine
 # Druckdatei, Lösungen, .rds für nops_eval(), Protokoll. Ein vorhandener
 # Ordner wird NICHT überschrieben, denn seine .rds könnte zu einer schon
 # gedruckten Klausur gehören.
@@ -41,13 +41,13 @@ source(file.path(repo, "klausuren", "klausur_aufgaben.R"))
 liste <- klausur_finden(positional()[1], repo)
 setwd(repo)
 name <- paste0(sub("\\.txt$", "", basename(liste)), "-individuell")
-ziel <- file.path(repo, "klausuren", "pdf", name)
+ziel <- file.path(klausur_ausgabe(liste, "pdf"), name)
 if (dir.exists(ziel)) {
   stop("Ordner gibt es schon, nichts geändert: ", ziel, call. = FALSE)
 }
-invisible(klausur_aufgaben(liste))
 klausur_bilder_sichern()  # sonst fehlen Abbildungen mit fig.alt/out.width
 pool <- klausur_struktur(liste)$info
+pool$pfad <- klausur_aufgaben(liste)  # prüft und findet auch private Aufgaben
 
 # --- Pool prüfen, Optionenzahl bestimmen -------------------------------------
 

@@ -21,6 +21,9 @@
 # Prüfungskategorien (kat:exam-22). Auskommentierte Reserven zählen nicht.
 # Spalte im_buch (nur mit --buch): steht mit Lösung als Quiz im Buch.
 #
+# Der private Ordner (klausur_privat() in klausuren/klausur_aufgaben.R) zählt mit:
+# seine Klausurlisten und die geheimen Aufgaben aus seiner aufgaben_tabelle.tsv.
+#
 # Als buggy markierte Aufgaben fehlen immer.
 
 skript <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))
@@ -33,8 +36,9 @@ if (!is.null(buch)) buch <- normalizePath(path.expand(buch), mustWork = TRUE)
 setwd(repo)
 source("klausuren/klausur_aufgaben.R")
 
-tab <- tabelle_lesen(repo)
-tab <- tab[tab$buggy != "ja" & file.exists(tab$pfad), ]
+privat <- privat_melden(repo)
+tab <- tabelle_lesen(repo, privat)
+tab <- tab[tab$buggy != "ja" & !is.na(klausur_pfade_finden(tab$pfad, repo, privat)), ]
 if (!schalter("alle-typen")) tab <- tab[tab$extype == "schoice", ]
 tab$schwierigkeit[tab$schwierigkeit == ""] <- "normal"
 if (!is.null(opt("schwierigkeit"))) {
@@ -51,7 +55,7 @@ if (is.null(buch)) {
   }, "")
 }
 
-verwendet <- listen_uebersicht(repo)
+verwendet <- listen_uebersicht(repo, privat)
 tab$klausuren <- vapply(tab$pfad, function(p) {
   paste(verwendet$klausur[verwendet$pfad == p], collapse = ",")
 }, "")

@@ -14,6 +14,20 @@ Schreibe deshalb keine eigenen Render-Skripte, sondern benutze die vorhandenen.
 Datei. Lies zuerst `REPO/CLAUDE.md`: Dort stehen Aufgabenformat und Skriptoptionen, und sie gilt
 bei Widersprüchen.
 
+`PRIVAT` ist das **private** Repo für echte Klausuren, normalerweise `rexams-exams` neben `REPO`
+(anderer Ort: Umgebungsvariable `KLAUSUR_PRIVAT`). `REPO` ist öffentlich, deshalb gilt:
+
+| Was | Wo |
+|---|---|
+| echte Klausur: Liste, PDFs, `.rds`, Beiblätter, Original | `PRIVAT/<JJ-WS\|JJ-SS>/<Kurs>/` |
+| neue Aufgaben, solange sie geheim sind | `PRIVAT/posts/<slug>/`, Zeile in `PRIVAT/aufgaben_tabelle.tsv` |
+| Probe- und Übungsklausuren, veröffentlichte Aufgaben, Skripte | `REPO` |
+| Scans, Matrikelnummern, Noten | in keinem der beiden Repos |
+
+`KLAUSUR` ist unten der Ordner der jeweiligen Liste: `PRIVAT/<Semester>/<Kurs>` oder, bei
+Probeklausuren, `REPO/klausuren`. Alle Skripte finden Listen per Name an beiden Orten und schreiben ihre
+Ausgabe immer neben die Liste. Fehlt `PRIVAT`, frage nach, statt eine echte Klausur in `REPO` anzulegen.
+
 ## 1. Eckdaten klären
 
 Frage gesammelt nur nach dem, was weder aus der Bitte noch aus früheren Klausurlisten hervorgeht:
@@ -74,8 +88,9 @@ Vorschlag in einem Satz (Konzept, Fragetyp). **Schreibe erst nach dem OK des Nut
 Aufgaben entstehen nach den Regeln von `schoice-aus-text`
 (`~/.claude/commands/schoice-aus-text.md`), aber mit Ort und Format aus `REPO/CLAUDE.md`:
 `posts/<slug>/<slug>.rmd`, YAML-Header mit Kategorien, Dezimalpunkt, Zeile `Aufgabenname`.
-Ergänze die Zeilen in `aufgaben_tabelle.tsv` (vorerst `blog = nein`, Grund: Klausur) und
-`schwierigkeit_einstufung.tsv`.
+Aufgaben für eine echte Klausur kommen nach `PRIVAT/posts/`, mit einer Zeile in
+`PRIVAT/aufgaben_tabelle.tsv` (gleiche Spalten wie in `REPO`, `blog = nein`, Grund: Klausur).
+In der Liste steht trotzdem nur `posts/<slug>/<slug>.rmd`, dann bleibt sie nach dem Umzug gültig.
 
 Zeige dem Nutzer jede neue Aufgabe vollständig. Fachliche Richtigkeit bestätigt er, nicht du.
 
@@ -84,7 +99,7 @@ Zeige dem Nutzer jede neue Aufgabe vollständig. Fachliche Richtigkeit bestätig
 Gemischte Antworten helfen nicht, wenn jemand „bei 7 ist es 0,42“ flüstert. Dagegen helfen
 Rechenaufgaben mit vier festen Zahlensätzen; `klausur_pdf.R` gibt Variante 1 dann Satz 1 usw. und
 bricht ab, wenn das nicht klappt. Muster:
-`REPO/posts/m1-koeffizienten-varianten-schoice/`, Regeln in `klausuren/klausur_aufgaben.R`. Solche
+`posts/m1-koeffizienten-varianten-schoice/` (in `PRIVAT` oder `REPO`), Regeln in `klausuren/klausur_aufgaben.R`. Solche
 Aufgaben (Name endet meist auf `-varianten-schoice`) bei der Auswahl bevorzugen, aber nie zusammen mit
 der gleichnamigen Fassung ohne Varianten. Fehlen sie, schlage eine Umstellung vor und schreibe nach
 dem OK eine **neue** Datei, damit frühere Klausuren reproduzierbar bleiben. Dabei gilt:
@@ -100,8 +115,8 @@ sind, lässt sich vorher nicht prüfen.
 
 ## 4. Klausurliste schreiben und prüfen
 
-Lege `REPO/klausuren/<name>.txt` an, z. B. `klausur-start-bayes-2027-ss.txt`. Format: siehe
-`klausuren/vorlage.txt`. Vorhandene Listen nicht überschreiben. Aufbau:
+Lege `KLAUSUR/<name>.txt` an, z. B. `PRIVAT/27-SS/Start-Bayes/klausur-start-bayes-2027-ss.txt`. Format: siehe
+`REPO/klausuren/vorlage.txt`. Vorhandene Listen nicht überschreiben. Aufbau:
 
 ```text
 # Klausur Start:Bayes!, Sommersemester 2027
@@ -139,7 +154,7 @@ Rscript REPO/klausuren/klausur_moodle.R <name> --n=10 --seed=<Zahl>
 Rscript REPO/klausuren/klausur_forms.R <name>
 ```
 
-`klausur_pdf.R` **leert seinen Ausgabeordner**. Existiert `klausuren/pdf/<name>/` schon, frage, ob
+`klausur_pdf.R` **leert seinen Ausgabeordner**. Existiert `KLAUSUR/pdf/<name>/` schon, frage, ob
 diese Fassung bereits gedruckt oder verteilt wurde, und friere sie im Zweifel zuerst ein.
 
 Sieh dir danach die PDFs wirklich an (`pdftoppm -r 70 -png`, dann die Bilder lesen):
@@ -162,8 +177,8 @@ dem Protokoll.
 ### Beiblätter und Generalprobe
 
 ```bash
-Rscript SKILL/scripts/beiblaetter.R REPO/klausuren/pdf/<name> --reihen=<besetzt> --plaetze=<besetzt je Reihe>
-Rscript SKILL/scripts/generalprobe.R REPO/klausuren/pdf/<name> --ziel=<neuer Ordner>
+Rscript SKILL/scripts/beiblaetter.R KLAUSUR/pdf/<name> --reihen=<besetzt> --plaetze=<besetzt je Reihe>
+Rscript SKILL/scripts/generalprobe.R KLAUSUR/pdf/<name> --ziel=<neuer Ordner>
 ```
 
 `beiblaetter.R` schreibt `<name>-handschluessel.pdf` (Lösungsbuchstaben je Klausur-ID, vertraulich)
@@ -202,11 +217,12 @@ der Nutzer den alten Ordner freigeben.
 Sobald der Nutzer die Fassung freigibt, und **vor** dem Druck:
 
 ```bash
-SKILL/scripts/einfrieren.sh REPO/klausuren/pdf/<name> REPO/klausuren/<name>.txt REPO <Ziel>/<name>_<Datum>_ORIGINAL
-SKILL/scripts/einfrieren.sh --pruefen <Ziel>/<name>_<Datum>_ORIGINAL
+SKILL/scripts/einfrieren.sh KLAUSUR/pdf/<name> KLAUSUR/<name>.txt REPO KLAUSUR/<name>_<Datum>_ORIGINAL
+SKILL/scripts/einfrieren.sh --pruefen KLAUSUR/<name>_<Datum>_ORIGINAL
 ```
 
-Frage nach dem Zielordner (ein Ordner je Klausur, außerhalb von `klausuren/pdf/`). Das Original ist
+Der Name muss auf `_ORIGINAL` enden, sonst zählen die Skripte die Kopie als zweite Klausurliste.
+Schlage dem Nutzer vor, das Original in `PRIVAT` zu committen und zu pushen. Das Original ist
 schreibgeschützt und enthält PDFs, Lösungen, `.rds`, Protokoll, Beiblätter, Ergebnis der
 Generalprobe, Liste und Aufgabendateien. Gedruckt
 und ausgewertet wird **nur** daraus: Nach dem Neurendern passt die `.rds` nicht mehr sicher zum
@@ -216,9 +232,13 @@ Papier. R/exams merkt das nicht, weil die Klausur-IDs gleich bleiben; es vergibt
 
 Die Aufgabensammlung ist ein öffentliches GitHub-Repo, der Blog zeigt Aufgaben mit Lösung.
 
-- Neue Listen und `klausuren/pdf/` sind durch `.gitignore` geschützt. Nie mit `git add -f` aufnehmen.
-- Neue Klausuraufgaben samt Tabellenzeilen erst nach der Klausur committen und pushen; vorher auch
-  kein Blog- oder Buch-Sync. Sage das dem Nutzer, wenn du welche geschrieben hast.
+- Echte Klausurlisten und neue Klausuraufgaben nie in `REPO` ablegen, auch nicht in einem lokalen
+  Commit: Der nächste Push würde sie veröffentlichen. Prüfe vor dem ersten Push von `PRIVAT` mit
+  `gh repo view --json visibility`, dass es privat ist.
+- Nach der Klausur, auf Wunsch des Nutzers: Aufgabenordner von `PRIVAT/posts/` nach `REPO/posts/`
+  verschieben, Tabellenzeile mitnehmen, `schwierigkeit_einstufung.tsv` ergänzen.
+- Studierendendaten (Scans, Matrikelnummern, Noten) gehören in kein GitHub-Repo, auch nicht in ein
+  privates.
 - Klausurinhalte nicht als Artefakt veröffentlichen oder an andere Dienste schicken.
 
 ## Abschluss

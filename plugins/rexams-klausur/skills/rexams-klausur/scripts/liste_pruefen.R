@@ -25,8 +25,9 @@ setwd(repo)
 pfade <- suppressWarnings(klausur_aufgaben(liste))
 klausur_bilder_sichern()  # wie klausur_pdf.R
 struktur <- klausur_struktur(liste)$info
-tab <- tabelle_lesen(repo)
-andere <- listen_uebersicht(repo)
+privat <- privat_melden(repo)
+tab <- tabelle_lesen(repo, privat)
+andere <- listen_uebersicht(repo, privat)
 andere <- andere[andere$klausur != sub("\\.txt$", "", basename(liste)), ]
 
 fehler <- hinweise <- character()
@@ -76,9 +77,9 @@ pruefe <- function(p) {
 }
 
 for (i in seq_along(pfade)) {
-  p <- pfade[i]
-  kurz <- sprintf("%2d %s", i, sub("^posts/([^/]+)/.*$", "\\1", p))
-  e <- tryCatch(pruefe(p), error = function(e) {
+  p <- klausur_pfad_kurz(pfade[i])
+  kurz <- sprintf("%2d %s", i, klausur_name(p))
+  e <- tryCatch(pruefe(pfade[i]), error = function(e) {
     list(f = paste("Render-Fehler:", conditionMessage(e)), h = character())
   })
   z <- tab[tab$pfad == p, ][1, ]
