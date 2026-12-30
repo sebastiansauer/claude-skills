@@ -4,8 +4,9 @@
 #   Rscript kandidaten.R [--repo=<pfad>] [Filter]
 #
 # Filter (alle optional, werden mit UND verknüpft):
-#   --buch=<pfad>       Kapitel aus den exr/-Verweisen dieses Quarto-Buchs
-#                       (sonst Spalte Statistik1 der aufgaben_tabelle.tsv)
+#   --buch=<pfad>       Kapitel aus den exr/-Verweisen dieses Quarto-Buchs, bei
+#                       Start:Bayes zusätzlich aus der Spalte StartBayes
+#                       (ohne --buch Spalte Statistik1 der aufgaben_tabelle.tsv)
 #   --kapitel=<regex>   nur diese Kapitel; mehrere mit |, jedes einzeln nennen
 #                       ('0350|0400|0500', kein von-bis)
 #   --stoff=<pfad>      alle Kapitel dieses Quarto-Buchs außer Organisatorischem und
@@ -23,7 +24,8 @@
 #
 # Spalte klausuren: Klausurlisten, in denen die Aufgabe steht, und
 # Prüfungskategorien (kat:exam-22). Auskommentierte Reserven zählen nicht.
-# Spalte im_buch (nur mit --buch): steht mit Lösung als Quiz im Buch.
+# Spalte im_buch (nur mit --buch): steht mit Lösung als Quiz im Buch
+# (exr/-Verweis). Aufgaben, die das Kapitel nur verlinkt, haben "nein".
 #
 # Der private Ordner (klausur_privat() in klausuren/klausur_aufgaben.R) zählt mit:
 # seine Klausurlisten und die geheimen Aufgaben aus seiner aufgaben_tabelle.tsv.
@@ -72,9 +74,12 @@ if (is.null(buch)) {
   tab$kapitel <- sub("\\.qmd$", "", tab$Statistik1)
 } else {
   v <- kapitel_aus_buch(buch, repo)
-  tab$kapitel <- vapply(sub("^posts/([^/]+)/.*$", "\\1", tab$pfad), function(n) {
-    paste(sort(unique(v$kapitel[v$name == n])), collapse = ",")
+  ordner <- sub("^posts/([^/]+)/.*$", "\\1", tab$pfad)
+  spalte <- kapitel_aus_spalte(buch, tab)
+  tab$kapitel <- vapply(seq_along(ordner), function(i) {
+    paste(sort(unique(c(v$kapitel[v$name == ordner[i]], spalte[[i]]))), collapse = ",")
   }, "")
+  tab$quiz_im_buch <- ordner %in% v$name
 }
 
 verwendet <- listen_uebersicht(repo, privat)
@@ -103,7 +108,7 @@ if (!is.null(opt("nicht-in"))) {
 }
 
 tab$im_buch <- if (is.null(buch)) rep("?", nrow(tab)) else
-  ifelse(tab$kapitel == "", "nein", "ja")
+  ifelse(tab$quiz_im_buch, "ja", "nein")
 aus <- tab[order(tab$kapitel, tab$name),
            c("kapitel", "pfad", "extype", "schwierigkeit", "dynamisch",
              "im_buch", "klausuren", "categories")]

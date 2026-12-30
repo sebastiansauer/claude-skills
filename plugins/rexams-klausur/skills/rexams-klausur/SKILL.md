@@ -81,14 +81,17 @@ Rscript SKILL/scripts/kandidaten.R --repo=REPO --offen --nicht-in=.
 ```
 
 `--stoff` wählt die Kapitel, `--buch` ordnet Aufgaben den Kapiteln eines Buchs zu; ohne `--buch` gilt die
-Kapitelspalte `Statistik1`. Für einen Teil des Stoffs statt `--stoff` die Kapitel einzeln nennen
+Kapitelspalte `Statistik1`. Bei Start Bayes zählen die Quizaufgaben des Buchs und die Spalte `StartBayes`, die
+auch nur verlinkte Aufgaben enthält; nach geänderten Aufgabenlisten im Buch zuerst
+`Rscript REPO/zuordnung_start_bayes.R --apply`. Für einen Teil des Stoffs statt `--stoff` die Kapitel einzeln nennen
 (`--kapitel='0350|0400|0500'`), das Muster kennt kein „von bis“. `--nicht-in=.` schließt alles aus, was schon in einer Klausurliste oder
 Prüfungskategorie (z. B. `exam-22`) steht. Weitere Filter stehen im Dateikopf. Triviale, als buggy
 markierte und nicht mit Papier lösbare Aufgaben fehlen schon.
 
 Suche immer auch mit `--ohne-kapitel --thema=<Stichwort>`: Rund die Hälfte der Aufgaben ist keinem
 Kapitel zugeordnet. Das lohnt sich doppelt, denn Aufgaben mit `im_buch = ja` stehen samt Lösung als
-Quiz im Buch und sind den Studierenden bekannt. Sage dem Nutzer, wie viele davon in der Auswahl
+Quiz im Buch und sind den Studierenden bekannt. Aufgaben mit Kapitel und `im_buch = nein` verlinkt das
+Buch als Übung im Datenwerk, meist ebenfalls mit Lösung. Sage dem Nutzer, wie viele davon in der Auswahl
 sind; ob das gewollt ist, entscheidet er.
 
 Lies jede Aufgabe, die in die engere Wahl kommt, samt Lösung. Tabelle und Name reichen nicht.
@@ -108,7 +111,7 @@ gemischt. Einige kurze Begriffsfragen mittlerer Schwierigkeit bleiben als Durchf
 Aufgaben aus Probe- und Übungsklausuren kennen die Studierenden schon: nur auf Wunsch aufnehmen.
 
 **Der Bestand reicht für diese Schwierigkeit oft nicht:** In der Sammlung sind nur wenige
-Single-Choice-Aufgaben als schwer eingestuft (Dezember 2026: 4 mit Kapitel in Start Bayes, 4 in
+Single-Choice-Aufgaben als schwer eingestuft (Dezember 2026: 6 mit Kapitel in Start Bayes, 4 in
 Statistik1, rund 20 ohne Kapitel). Zähle das früh und sage dem Nutzer, wie viele schwere Aufgaben fehlen.
 Er entscheidet, ob neue entstehen (Abschnitt 3) oder ein niedrigerer Mittelwert genügt. Stufe nie
 Aufgaben um, nimm keine schon verwendeten und erfinde keine Einstufung, nur um das Ziel zu treffen; es

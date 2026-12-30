@@ -90,6 +90,19 @@ kapitel_aus_buch <- function(buch, repo) {
   verweise
 }
 
+# Kapitel je Zeile aus der Spalte StartBayes der aufgaben_tabelle.tsv (erzeugt von
+# zuordnung_start_bayes.R): enthält auch Aufgaben, die ein Kapitel nur verlinkt.
+# Für andere Bücher gibt es keine solche Spalte: dann leere Einträge.
+kapitel_aus_spalte <- function(buch, tab) {
+  leer <- rep(list(character(0)), nrow(tab))
+  if (!grepl("start-bayes$", basename(buch))) return(leer)
+  if (!"StartBayes" %in% names(tab)) {
+    message("Spalte StartBayes fehlt in aufgaben_tabelle.tsv: nur Quizaufgaben des Buchs haben ein Kapitel")
+    return(leer)
+  }
+  lapply(strsplit(tab$StartBayes, ",\\s*"), function(k) sub("\\.qmd$", "", k))
+}
+
 # Welche Aufgabe steckt in welcher Klausurliste? Wie klausuren_uebersicht(),
 # aber eine Liste mit fehlenden Aufgaben führt nur zu einer Warnung.
 # Berücksichtigt auch die Listen im privaten Ordner.
