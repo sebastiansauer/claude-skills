@@ -24,6 +24,11 @@
       "description": "RevealJS-Foliendecks aus Kapiteln eines Quarto-Buchs erstellen, aktualisieren und auf Überlauf prüfen"
     },
     {
+      "name": "rexams-klausur",
+      "source": "./plugins/rexams-klausur",
+      "description": "Klausuren mit R/exams aus einer Aufgabensammlung zusammenstellen, prüfen, rendern und als Original einfrieren"
+    },
+    {
       "name": "textlayout-ueberarbeitung",
       "source": "./plugins/textlayout-ueberarbeitung",
       "description": "Mikrotypografie und Layout in deutschsprachigen Quarto-Büchern für HTML, PDF und Typst"

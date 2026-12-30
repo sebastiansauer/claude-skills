@@ -1,0 +1,181 @@
+---
+name: rexams-klausur
+description: Stellt Klausuren, Probeklausuren und Übungsklausuren mit R/exams (rExams, exams2nops, NOPS) aus einer Aufgabensammlung zusammen – Aufgaben nach Kapitel und Schwierigkeit auswählen, Klausurliste schreiben, prüfen, als Papierklausur mit Scanbogen, HTML, Quiz oder Moodle-XML rendern und das gedruckte Original einfrieren. Benutze diesen Skill immer, wenn der Nutzer eine Klausur, Prüfung oder Probeklausur erstellen, zusammenstellen, ändern, prüfen, neu rendern oder drucken will ("Klausur für WiSe erstellen", "Probeklausur zu Kapitel 3–6", "tausche Aufgabe 7 aus", "Nachklausur", "individuelle Klausuren pro Prüfling"), auch wenn er R/exams nicht nennt. Nicht für die Auswertung von Scans und Noten und nicht für eine einzelne neue Aufgabe ohne Klausur (dafür schoice-aus-text).
+---
+
+# Klausur mit R/exams erstellen
+
+Die Aufgabensammlung enthält schon Skripte zum Rendern (`klausuren/klausur_*.R`). Dieser Skill
+liefert, was davor und danach fehlt: Auswahl, inhaltliche Prüfung, Einfrieren des Originals.
+Schreibe deshalb keine eigenen Render-Skripte, sondern benutze die vorhandenen.
+
+`REPO` ist die Aufgabensammlung, normalerweise `~/Dokumente/Github/06_aufgabensammlung`
+(erkennbar an `klausuren/klausur_aufgaben.R`; sonst nachfragen). `SKILL` ist der Ordner dieser
+Datei. Lies zuerst `REPO/CLAUDE.md`: Dort stehen Aufgabenformat und Skriptoptionen, und sie gilt
+bei Widersprüchen.
+
+## 1. Eckdaten klären
+
+Frage gesammelt nur nach dem, was weder aus der Bitte noch aus früheren Klausurlisten hervorgeht:
+
+- **Stoff:** Buch und Kapitel, was ausdrücklich nicht dazugehört
+- **Umfang:** Zahl der Aufgaben (NOPS: höchstens 45), Bearbeitungszeit, Hilfsmittel
+- **Termin:** Klausurdatum, Titel, Zahl der Varianten, Stellen der Matrikelnummer
+- **Ausgabe:** Papier (Standard), Moodle, Quiz
+
+Das Datum nie raten oder auf „heute“ stehen lassen. Es bildet zusammen mit der laufenden Nummer
+die Klausur-ID auf dem Scanbogen; zwei Klausuren mit gleichem Datum haben dieselben IDs und
+werden bei der Auswertung verwechselt. Das ist hier schon einmal passiert.
+
+**Standard ist eine Klausur für alle:** gleiche Aufgaben, die Varianten mischen nur Antworten und
+Zahlen. Individuelle Ziehung (Abschnitt 6) nur, wenn der Nutzer sie ausdrücklich verlangt: Sie
+macht Druck, Prüfung und Auswertung deutlich aufwendiger.
+
+## 2. Kandidaten suchen
+
+```bash
+Rscript SKILL/scripts/kandidaten.R --repo=REPO --buch=<Pfad zum Buch> --kapitel='0350|0400|0500' --nicht-in=.
+```
+
+Ohne `--buch` gilt die Kapitelspalte `Statistik1`. Jedes Kapitel einzeln nennen, das Muster kennt
+kein „von bis“. `--nicht-in=.` schließt alles aus, was schon in einer Klausurliste oder
+Prüfungskategorie (z. B. `exam-22`) steht. Weitere Filter stehen im Dateikopf. Triviale, als buggy
+markierte und nicht mit Papier lösbare Aufgaben fehlen schon.
+
+Suche immer auch mit `--ohne-kapitel --thema=<Stichwort>`: Rund die Hälfte der Aufgaben ist keinem
+Kapitel zugeordnet. Das lohnt sich doppelt, denn Aufgaben mit `im_buch = ja` stehen samt Lösung als
+Quiz im Buch und sind den Studierenden bekannt. Sage dem Nutzer, wie viele davon in der Auswahl
+sind; ob das gewollt ist, entscheidet er.
+
+Lies jede Aufgabe, die in die engere Wahl kommt, samt Lösung. Tabelle und Name reichen nicht.
+Achte auf:
+
+- **Richtigkeit:** Löse sie selbst. Genau eine Option ist richtig, die anderen sind wirklich falsch.
+- **Stoffbezug:** Das Konzept kommt im Buchkapitel vor, mit derselben Notation.
+- **Unabhängigkeit:** Keine Aufgabe verrät die Antwort einer anderen; keine zwei prüfen dasselbe.
+- **Papiertauglichkeit:** keine Links, keine Verweise wie „Hinweise des Datenwerks“ oder „siehe oben“,
+  kein Code, dessen Ausgabe man nur am Rechner sieht.
+
+Mischung, sofern der Nutzer nichts anderes sagt: Aufgaben proportional zum Gewicht der Kapitel,
+etwa 15–20 % schwer, Rest normal, keine trivialen; Verstehen, Anwenden, Rechnen und Beurteilen
+gemischt, einige leichtere Begriffsfragen als Durchfallschutz. Nicht die letzte Klausur kopieren.
+Aufgaben aus Probe- und Übungsklausuren kennen die Studierenden schon: nur auf Wunsch aufnehmen.
+Bei kleinen Klausuren heißt der Anteil „mindestens eine schwere Aufgabe“. Gibt es keine passende,
+ist das eine Lücke (Abschnitt 3), kein Grund, eine schon verwendete zu nehmen.
+
+## 3. Lücken schließen
+
+Gibt es für ein Kapitel zu wenig passende Aufgaben, melde das: Kapitel, was fehlt, je Lücke ein
+Vorschlag in einem Satz (Konzept, Fragetyp). **Schreibe erst nach dem OK des Nutzers.** Neue
+Aufgaben entstehen nach den Regeln von `schoice-aus-text`
+(`~/.claude/commands/schoice-aus-text.md`), aber mit Ort und Format aus `REPO/CLAUDE.md`:
+`posts/<slug>/<slug>.rmd`, YAML-Header mit Kategorien, Dezimalpunkt, Zeile `Aufgabenname`.
+Ergänze die Zeilen in `aufgaben_tabelle.tsv` (vorerst `blog = nein`, Grund: Klausur) und
+`schwierigkeit_einstufung.tsv`.
+
+Zeige dem Nutzer jede neue Aufgabe vollständig. Fachliche Richtigkeit bestätigt er, nicht du.
+
+## 4. Klausurliste schreiben und prüfen
+
+Lege `REPO/klausuren/<name>.txt` an, z. B. `klausur-start-bayes-2027-ss.txt`. Format: siehe
+`klausuren/vorlage.txt`. Vorhandene Listen nicht überschreiben. Aufbau:
+
+```text
+# Klausur Start:Bayes!, Sommersemester 2027
+#
+# Stoff, Zahl der Aufgaben, Hilfsmittel, Schwierigkeitsmischung, was bewusst fehlt.
+
+# 0200-zielarten
+posts/ziele-statistik/ziele-statistik.rmd  # [V] Verständnis
+# Reserve: posts/effekt-definition/effekt-definition.rmd
+```
+
+Bei mehreren Klausuren im Semester gehört der Termin in den Namen (`…-2027-07-12`).
+
+Der Kopf ist durch eine Leerzeile vom ersten Abschnitt getrennt, jeder Abschnitt beginnt nach einer
+Leerzeile. Eine Reserve je Kapitel macht späteres Austauschen billig.
+
+```bash
+Rscript SKILL/scripts/liste_pruefen.R <name> --repo=REPO --nicht-in=.
+Rscript REPO/klausuren/klausur_html.R <name>
+```
+
+`--nicht-in=.` macht schon verwendete Aufgaben zum Fehler; weglassen, wenn sie erlaubt sind.
+Behebe alle FEHLER. Gehe jeden HINWEIS durch und nenne dem Nutzer die, die bleiben. Dann lege ihm
+die Auswahl als Tabelle vor (Nr., Kapitel, Aufgabe, was sie prüft, Schwierigkeit) mit dem Link zur
+HTML-Durchsicht und **warte auf sein OK**, bevor du die Papierfassung erzeugst.
+
+Wird später eine Aufgabe getauscht, laufen Prüfung, HTML und PDF erneut, und der Nutzer gibt die
+getauschte Aufgabe frei.
+
+## 5. Rendern und ansehen
+
+```bash
+Rscript REPO/klausuren/klausur_pdf.R <name> --n=2 --seed=<Zahl> --datum=JJJJ-MM-TT --titel="..." --reglength=8
+Rscript REPO/klausuren/klausur_moodle.R <name> --n=10 --seed=<Zahl>
+Rscript REPO/klausuren/klausur_forms.R <name>
+```
+
+`klausur_pdf.R` **leert seinen Ausgabeordner**. Existiert `klausuren/pdf/<name>/` schon, frage, ob
+diese Fassung bereits gedruckt oder verteilt wurde, und friere sie im Zweifel zuerst ein.
+
+Sieh dir danach die PDFs wirklich an (`pdftoppm -r 70 -png`, dann die Bilder lesen):
+
+- Deckblatt: Titel, Datum, Stellen der Matrikelnummer. Bearbeitungszeit und Hilfsmittel druckt
+  `klausur_pdf.R` nicht: dem Nutzer sagen, dass er sie ansagen oder auf ein Beiblatt setzen muss
+- Abbildungen und Tabellen stehen bei ihrer Aufgabe, nichts läuft über den Rand
+- keine Aufgabe ist ungünstig über Seiten zerrissen
+- gerade Anführungszeichen in Code (`"NA"`, nicht `NNA"`) und Bilder: Darum kümmern sich
+  `klausur_latex_kopf` und `klausur_bilder_sichern()` in `klausuren/klausur_aufgaben.R`. Stimmt
+  trotzdem etwas nicht, dort ansetzen und nicht in der einzelnen Aufgabe
+- Kopfzeile jeder Seite: Titel und Klausur-ID
+- Umfang: Seiten je Variante. `exams2nops` hängt leere Seiten für Notizen an; bei kurzen Klausuren
+  können das mehr sein als Aufgabenseiten. Melden, falls Papier gespart werden soll (Argument `blank`). Ungerade Seitenzahl heißt beim Duplexdruck mehrerer Klausuren in
+  einem Auftrag: Leerseite einfügen.
+
+Bricht LaTeX mit „Unicode character … not set up“ ab, gehört das Zeichen in
+`klausuren/klausur-unicode.sty`.
+
+## 6. Individuelle Klausuren (nur auf Wunsch)
+
+Die Liste ist dann der Pool, ihre Abschnitte sind die Themen. Jeder Prüfling bekommt gleich viele
+Aufgaben je Abschnitt:
+
+```bash
+Rscript SKILL/scripts/klausur_individuell.R <poolliste> --repo=REPO --n=<Prüflinge> --aufgaben=25 --datum=JJJJ-MM-TT --seed=<Zahl> --titel="..."
+```
+
+Vorher `liste_pruefen.R` laufen lassen. Der Pool sollte je Abschnitt mindestens doppelt so viele
+Aufgaben haben, wie gezogen werden, und innerhalb eines Abschnitts ähnlich schwere: Sonst sind die
+Klausuren kaum verschieden oder nicht vergleichbar. Zum Drucken ist `druck/…-alle.pdf` da
+(Leerseiten für Duplex sind eingefügt). Das Skript überschreibt nichts; für einen neuen Lauf muss
+der Nutzer den alten Ordner freigeben.
+
+## 7. Original einfrieren
+
+Sobald der Nutzer die Fassung freigibt, und **vor** dem Druck:
+
+```bash
+SKILL/scripts/einfrieren.sh REPO/klausuren/pdf/<name> REPO/klausuren/<name>.txt REPO <Ziel>/<name>_<Datum>_ORIGINAL
+SKILL/scripts/einfrieren.sh --pruefen <Ziel>/<name>_<Datum>_ORIGINAL
+```
+
+Frage nach dem Zielordner (ein Ordner je Klausur, außerhalb von `klausuren/pdf/`). Das Original ist
+schreibgeschützt und enthält PDFs, Lösungen, `.rds`, Protokoll, Liste und Aufgabendateien. Gedruckt
+und ausgewertet wird **nur** daraus: Nach dem Neurendern passt die `.rds` nicht mehr sicher zum
+Papier. Muss danach etwas geändert werden, entsteht ein neues Original mit neuem Namen.
+
+## Vertraulichkeit
+
+Die Aufgabensammlung ist ein öffentliches GitHub-Repo, der Blog zeigt Aufgaben mit Lösung.
+
+- Neue Listen und `klausuren/pdf/` sind durch `.gitignore` geschützt. Nie mit `git add -f` aufnehmen.
+- Neue Klausuraufgaben samt Tabellenzeilen erst nach der Klausur committen und pushen; vorher auch
+  kein Blog- oder Buch-Sync. Sage das dem Nutzer, wenn du welche geschrieben hast.
+- Klausurinhalte nicht als Artefakt veröffentlichen oder an andere Dienste schicken.
+
+## Abschluss
+
+Nenne: Zahl der Aufgaben und Mischung, Varianten, Seed, Datum, Seiten, Speicherort des Originals,
+offene Hinweise und was du nicht prüfen konntest. Für den Druck: die Dateien aus dem Original;
+Studierende sollen mit schwarzem Kugelschreiber kräftig ankreuzen, das scannt am zuverlässigsten.
