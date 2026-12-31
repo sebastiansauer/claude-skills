@@ -100,8 +100,8 @@ if (n > 1) {
       sprintf("%d & %s & %d \\\\", seq_len(n), colnames(k$schluessel), a + reserve), "\\bottomrule\\end{tabular}\\par")
   }
   bauen(c(kopf("Austeilplan für die Aufsicht"),
-    if (k$exemplare) c("Jedes Exemplar hat eine eigene Klausur-ID und darf \\textbf{nicht kopiert} werden. Die Variante ergibt sich aus der ID (Tabelle unten). Deckblatt und Freitextbogen eines Exemplars gehören zusammen.\\par\\medskip") else
-      "Die Variante steht als letzte Ziffer der Klausur-ID auf dem Antwortbogen.\\par\\medskip",
+    if (k$exemplare) c("Jedes Exemplar hat eine eigene Klausur-ID und darf \\textbf{nicht kopiert} werden. Die Variante steht auf dem Deckblatt über der Klausur-ID; sie ergibt sich auch aus der ID (Tabelle unten). Deckblatt und Freitextbogen eines Exemplars gehören zusammen.\\par\\medskip") else
+      "Die Variante steht auf dem Deckblatt über der Klausur-ID und ist zugleich deren letzte Ziffer.\\par\\medskip",
     "\\textbf{Muster} (gezählt werden nur besetzte Plätze; nach Reihe 4 geht es wieder von vorn los)\\par\\medskip",
     sprintf("{\\Large\\renewcommand{\\arraystretch}{1.5}\\begin{tabular}{l|%s}", strrep("c", 8)),
     "\\multicolumn{9}{c}{\\normalsize Tafel} \\\\ \\hline",
