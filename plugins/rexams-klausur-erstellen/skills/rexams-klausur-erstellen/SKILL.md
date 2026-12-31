@@ -42,7 +42,7 @@ bevor du Aufgaben suchst. Bei Änderungen an einer bestehenden Klausur entfällt
 | Aufgaben | ca. 24 bei 60 Minuten (2.5 Minuten je Aufgabe; bei anderer Zeit entsprechend) |
 | Verteilung | frei; gleichmäßig über die Kapitel ist erlaubt, aber kein Muss |
 | Aufgabentypen | ca. 2 offene Fragen mit kurzer Antwort (z. B. eine Zahl, wie `krebs1`), sonst Single-Choice |
-| Schwierigkeit | mittel bis leicht erhöht: Mittelwert ca. 1.3 reicht (leicht 0, mittel 1, schwer 2) |
+| Schwierigkeit | mittel bis leicht erhöht: Mittelwert ca. 1.3 reicht (trivial und leicht 0, mittel 1, schwer 2) |
 | Varianten | 4 |
 | Format | PDF mit R/exams (Scanbogen); auf Wunsch zusätzlich Moodle oder Quiz |
 | Hilfsmittel | nur Taschenrechner: jede Aufgabe ist ohne Computer lösbar, keine langen Datentabellen |
@@ -150,8 +150,8 @@ Nimm keine schwächere Aufgabe, nur um ein Kapitel abzudecken. Wünscht der Nutz
 Verteilung, gilt diese.
 
 Mischung, sofern der Nutzer nichts anderes sagt: keine trivialen, und so viele schwere, dass der
-Mittelwert der Schwierigkeit bei ca. 1.3 liegt (1.2–1.5 ist in Ordnung, mehr ist nicht nötig). Ohne
-triviale Aufgaben sind das rund 30 % schwere, bei 24 Aufgaben etwa 7; Verstehen, Anwenden, Rechnen und Beurteilen
+Mittelwert der Schwierigkeit bei ca. 1.3 liegt (1.2–1.5 ist in Ordnung, mehr ist nicht nötig). Leichte Aufgaben sind erlaubt, zählen aber wie
+triviale 0 Punkte; jede braucht zum Ausgleich eine schwere mehr. Ohne triviale und leichte Aufgaben sind das rund 30 % schwere, bei 24 Aufgaben etwa 7; Verstehen, Anwenden, Rechnen und Beurteilen
 gemischt. Einige kurze Begriffsfragen mittlerer Schwierigkeit bleiben als Durchfallschutz. Nicht die letzte Klausur kopieren.
 Aufgaben aus Probe- und Übungsklausuren kennen die Studierenden schon: nur auf Wunsch aufnehmen.
 
