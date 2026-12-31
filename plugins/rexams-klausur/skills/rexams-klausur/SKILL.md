@@ -32,11 +32,12 @@ Ausgabe immer neben die Liste. Fehlt `PRIVAT`, frage nach, statt eine echte Klau
 ## 1. Defaults zeigen und Eckdaten klären
 
 Beginne jede neue Klausur damit, dem Nutzer diese Tabelle zu zeigen, mit den Werten aus seiner Bitte
-schon eingesetzt. Frage dann gesammelt: **Was soll anders sein? Welcher Stoff?** Warte auf die Antwort,
+schon eingesetzt. Frage dann gesammelt: **Welcher Titel? Welcher Stoff? Was soll sonst anders sein?** Warte auf die Antwort,
 bevor du Aufgaben suchst. Bei Änderungen an einer bestehenden Klausur entfällt das.
 
 | Merkmal | Default |
 |---|---|
+| Titel | „Start:Bayes!“; bei anderem Stoff Name des Ordners/Repos (siehe unten); immer nachfragen |
 | Stoff | „Start Bayes“: alle Kapitel außer Organisatorischem und Anhang; ebenso wählbar: „Statistik1“ |
 | Aufgaben | ca. 24 bei 60 Minuten (2.5 Minuten je Aufgabe; bei anderer Zeit entsprechend) |
 | Verteilung | frei; gleichmäßig über die Kapitel ist erlaubt, aber kein Muss |
@@ -48,11 +49,19 @@ bevor du Aufgaben suchst. Bei Änderungen an einer bestehenden Klausur entfällt
 | Quelle der Aufgaben | `REPO` und `PRIVAT`, ohne schon verwendete; die Kandidatenliste kann der Nutzer ändern (Abschnitt 2) |
 | Punkte | 0 oder 1 je Aufgabe, auch bei offenen Fragen; keine Teilpunkte (fest) |
 
-Ohne Default, also immer erfragen, wenn nicht schon genannt: **Klausurdatum**, Titel
+Ohne Default, also immer erfragen, wenn nicht schon genannt: **Klausurdatum**
 und, wegen der offenen Fragen, die **Zahl der Prüflinge** (jedes Exemplar bekommt eine eigene ID); für den
 Austeilplan besetzte Reihen und Plätze je Reihe (das hat Zeit bis Abschnitt 5). Die Matrikelnummer hat
 **8 Stellen** (`--reglength=8`, Standard aller Skripte); nicht nachfragen, nur auf Ansage ändern. Sie muss
 zur Studierendenliste passen, sonst wird bei der Auswertung niemand zugeordnet.
+
+**Titel:** Er steht auf dem Deckblatt und in der Kopfzeile jeder Seite. Schlage einen konkreten Titel vor und
+frage, ob er passt; hat der Nutzer ihn schon genannt, gilt seiner. Der Vorschlag ist „Start:Bayes!“, wenn der
+Stoff „Start Bayes“ ist oder nichts anderes genannt wurde. Sonst ist es der Name des Ordners oder Repos, aus
+dem der Stoff kommt, ohne führende Nummer und lesbar geschrieben (`01_statistik1` → „Statistik1“). Zusätze
+wie „Probeklausur“ oder das Semester nur auf Wunsch. Bestätigt der Nutzer die Defaults, ohne den Titel zu
+erwähnen, gilt der Vorschlag. Übergib den Titel beim Rendern immer mit `--titel='…'`: Ohne die Option druckt das
+Skript den Dateinamen der Liste aufs Deckblatt.
 
 Stoff als Pfad: „Start Bayes“ ist `04_start-bayes`, „Statistik1“ ist `01_statistik1`, beide neben `REPO`.
 Die Kapitel liest `--stoff` aus der `_quarto.yml`, dort auskommentierte Kapitel gehören nicht dazu. Nenne
@@ -236,7 +245,7 @@ getauschte Aufgabe frei.
 ## 5. Rendern und ansehen
 
 ```bash
-Rscript REPO/klausuren/klausur_pdf.R <name> --n=4 --seed=<Zahl> --datum=JJJJ-MM-TT --titel="..." --reglength=8 --je-variante=<Exemplare>
+Rscript REPO/klausuren/klausur_pdf.R <name> --n=4 --seed=<Zahl> --datum=JJJJ-MM-TT --titel='<Titel>' --reglength=8 --je-variante=<Exemplare>
 # nur auf Wunsch:
 Rscript REPO/klausuren/klausur_moodle.R <name> --n=10 --seed=<Zahl>
 Rscript REPO/klausuren/klausur_forms.R <name>
@@ -312,7 +321,7 @@ Die Liste ist dann der Pool, ihre Abschnitte sind die Themen. Jeder Prüfling be
 Aufgaben je Abschnitt:
 
 ```bash
-Rscript SKILL/scripts/klausur_individuell.R <poolliste> --repo=REPO --n=<Prüflinge> --aufgaben=25 --datum=JJJJ-MM-TT --seed=<Zahl> --titel="..."
+Rscript SKILL/scripts/klausur_individuell.R <poolliste> --repo=REPO --n=<Prüflinge> --aufgaben=25 --datum=JJJJ-MM-TT --seed=<Zahl> --titel='<Titel>'
 ```
 
 Offene Fragen unterstützt `klausur_individuell.R` nicht. Vorher `liste_pruefen.R` laufen lassen. Der Pool sollte je Abschnitt mindestens doppelt so viele
