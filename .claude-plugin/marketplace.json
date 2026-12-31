@@ -24,8 +24,8 @@
       "description": "RevealJS-Foliendecks aus Kapiteln eines Quarto-Buchs erstellen, aktualisieren und auf Überlauf prüfen"
     },
     {
-      "name": "rexams-klausur",
-      "source": "./plugins/rexams-klausur",
+      "name": "rexams-klausur-erstellen",
+      "source": "./plugins/rexams-klausur-erstellen",
       "description": "Klausuren mit R/exams aus einer Aufgabensammlung zusammenstellen, prüfen, rendern und als Original einfrieren"
     },
     {

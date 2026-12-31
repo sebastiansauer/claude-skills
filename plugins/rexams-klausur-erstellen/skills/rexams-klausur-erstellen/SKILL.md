@@ -1,5 +1,5 @@
 ---
-name: rexams-klausur
+name: rexams-klausur-erstellen
 description: Stellt Klausuren, Probeklausuren und Übungsklausuren mit R/exams (rExams, exams2nops, NOPS) aus einer Aufgabensammlung zusammen – Aufgaben nach Kapitel und Schwierigkeit auswählen, Klausurliste schreiben, prüfen, als Papierklausur mit Scanbogen und offenen Kurzfragen, HTML, Quiz oder Moodle-XML rendern, einen Bericht schreiben und das gedruckte Original einfrieren. Benutze diesen Skill immer, wenn der Nutzer eine Klausur, Prüfung oder Probeklausur erstellen, zusammenstellen, ändern, prüfen, neu rendern oder drucken will ("Klausur für WiSe erstellen", "Probeklausur zu Kapitel 3–6", "tausche Aufgabe 7 aus", "Nachklausur", "individuelle Klausuren pro Prüfling", "Varianten gegen Abschreiben", "Handschlüssel", "Sitzmuster", "Generalprobe der Auswertung"), auch wenn er R/exams nicht nennt. Nicht für die Auswertung von Scans und Noten und nicht für eine einzelne neue Aufgabe ohne Klausur (dafür schoice-aus-text).
 ---
 

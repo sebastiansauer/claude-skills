@@ -1,5 +1,5 @@
 {
-  "name": "rexams-klausur",
+  "name": "rexams-klausur-erstellen",
   "description": "Klausuren mit R/exams aus einer Aufgabensammlung zusammenstellen, prüfen, rendern, mit Bericht abschließen und als Original einfrieren",
   "author": {
     "name": "Sebastian Sauer",

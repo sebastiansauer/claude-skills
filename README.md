@@ -7,7 +7,7 @@ Deutschsprachige Skills für [Claude Code](https://claude.com/claude-code), ents
 | [`folien-design`](plugins/folien-design/skills/folien-design/SKILL.md) | Gestaltungsregeln, Theme und Folientypen für Quarto/RevealJS-Folien |
 | [`ggplot-diagramme`](plugins/ggplot-diagramme/skills/ggplot-diagramme/SKILL.md) | Regeln und Code für klare, reproduzierbare ggplot2-Diagramme in HTML, PDF und Folien |
 | [`quarto-slides`](plugins/quarto-slides/skills/quarto-slides/SKILL.md) | RevealJS-Foliendecks aus Kapiteln eines Quarto-Buchs erstellen, aktualisieren und auf Überlauf prüfen |
-| [`rexams-klausur`](plugins/rexams-klausur/skills/rexams-klausur/SKILL.md) | Klausuren mit R/exams aus einer Aufgabensammlung zusammenstellen, prüfen, in vier Varianten samt offenen Fragen rendern, Auswertung proben, Bericht schreiben und als Original einfrieren |
+| [`rexams-klausur-erstellen`](plugins/rexams-klausur-erstellen/skills/rexams-klausur-erstellen/SKILL.md) | Klausuren mit R/exams aus einer Aufgabensammlung zusammenstellen, prüfen, in vier Varianten samt offenen Fragen rendern, Auswertung proben, Bericht schreiben und als Original einfrieren |
 | [`textlayout-ueberarbeitung`](plugins/textlayout-ueberarbeitung/skills/textlayout-ueberarbeitung/SKILL.md) | Mikrotypografie und Layout in deutschsprachigen Quarto-Büchern für HTML, PDF und Typst |
 
 ## Installation
@@ -24,7 +24,7 @@ Danach die gewünschten Skills installieren:
 /plugin install folien-design@sebastiansauer-skills
 /plugin install ggplot-diagramme@sebastiansauer-skills
 /plugin install quarto-slides@sebastiansauer-skills
-/plugin install rexams-klausur@sebastiansauer-skills
+/plugin install rexams-klausur-erstellen@sebastiansauer-skills
 /plugin install textlayout-ueberarbeitung@sebastiansauer-skills
 ```
 
@@ -39,7 +39,7 @@ Je nach Skill und Funktion:
 - [Quarto](https://quarto.org), R mit `ggplot2`
 - Python 3; für die Überlaufprüfung zusätzlich `google-chrome` sowie die Pakete `requests` und `websocket-client`
 - Node.js (`npx`) zum Vorrendern von Mermaid-Diagrammen
-- R-Pakete `exams`, `yaml`, `qpdf`, `png` und `magick` sowie `pdflatex` und `pdftoppm` (Poppler) für Klausuren; `rexams-klausur` setzt den Aufbau der [Aufgabensammlung](https://github.com/sebastiansauer/aufgabensammlung) voraus
+- R-Pakete `exams`, `yaml`, `qpdf`, `png` und `magick` sowie `pdflatex` und `pdftoppm` (Poppler) für Klausuren; `rexams-klausur-erstellen` setzt den Aufbau der [Aufgabensammlung](https://github.com/sebastiansauer/aufgabensammlung) voraus
 - `lualatex` für die Emoji-Prüfung
 
 ## Hinweis zu Projektbezügen
