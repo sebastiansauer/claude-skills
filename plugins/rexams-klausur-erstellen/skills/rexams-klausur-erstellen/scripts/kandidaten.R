@@ -13,7 +13,7 @@
 #   --stoff=<pfad>      alle Kapitel dieses Quarto-Buchs außer Organisatorischem und
 #                       Anhang (aus _quarto.yml); statt --kapitel
 #   --ohne-kapitel      nur Aufgaben, die keinem Kapitel zugeordnet sind
-#   --schwierigkeit=<s> normal, schwer oder trivial
+#   --schwierigkeit=<s> normal, schwer, leicht oder trivial
 #   --thema=<regex>     Suche in Name und Kategorien
 #   --nicht-in=<regex>  Aufgaben ausschließen, deren Spalte "klausuren" passt;
 #                       --nicht-in=. schließt alle schon verwendeten aus

@@ -51,7 +51,7 @@ a$name <- klausur_name(a$pfad)
 a$nr <- seq_len(nrow(a))
 mittel <- mean(STUFEN[a$stufe], na.rm = TRUE)
 z_text <- function(x) format(x, nsmall = 2, digits = 2)
-stufe_wort <- c(trivial = "leicht", normal = "mittel", schwer = "schwer", "?" = "ohne Einstufung")
+stufe_wort <- c(trivial = "trivial", leicht = "leicht", normal = "mittel", schwer = "schwer", "?" = "ohne Einstufung")
 zelle <- function(x) gsub("|", "\\|", x, fixed = TRUE)
 tabelle <- function(d) c(
   paste0("| ", paste(names(d), collapse = " | "), " |"),
@@ -69,6 +69,8 @@ abschnitt <- factor(ifelse(a$abschnitt == "", "(ohne Abschnitt)", a$abschnitt))
 abschnitt <- factor(abschnitt, unique(as.character(abschnitt)))
 kap <- data.frame(Abschnitt = levels(abschnitt),
                   Aufgaben = as.integer(table(abschnitt)),
+                  trivial = as.integer(table(abschnitt[a$stufe == "trivial"])),
+                  leicht = as.integer(table(abschnitt[a$stufe == "leicht"])),
                   mittel = as.integer(table(abschnitt[a$stufe == "normal"])),
                   schwer = as.integer(table(abschnitt[a$stufe == "schwer"])),
                   offen = as.integer(table(abschnitt[a$typ == "offen"])))
@@ -121,7 +123,7 @@ text <- c(
                 "Varianten", "Punkte", "Seiten je Exemplar", "Seed", "Gerendert am", "Generalprobe"),
     Wert = c(wert("Datum"), sprintf("%d (%d Single-Choice, %d offen)", nrow(a), nrow(a) - n_offen, n_offen),
              sprintf("%g Minuten, %.1f Minuten je Aufgabe", zeit, zeit / nrow(a)),
-             sprintf("%s (leicht 0, mittel 1, schwer 2; Ziel %s bis %s)", z_text(mittel), zielber[1], zielber[2]),
+             sprintf("%s (trivial und leicht 0, mittel 1, schwer 2; Ziel %s bis %s)", z_text(mittel), zielber[1], zielber[2]),
              opt("hilfsmittel", "nicht angegeben"),
              if (k$exemplare) sprintf("%d mit je %d Exemplaren", ncol(b), je) else ncol(b), format(sum(k$punkte)), paste(unique(seiten), collapse = " / "),
              wert("Seed"), wert("Gerendert am"), probe))), "",

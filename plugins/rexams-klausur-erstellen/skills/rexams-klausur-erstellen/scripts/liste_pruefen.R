@@ -4,7 +4,7 @@
 #           [--schwierigkeit=1.2:1.5]
 #
 # Offene Fragen (string, num): höchstens 3, am Ende der Liste, kurze Antwort.
-# --schwierigkeit: Zielbereich des Mittelwerts (leicht 0, mittel 1, schwer 2)
+# --schwierigkeit: Zielbereich des Mittelwerts (trivial und leicht 0, mittel 1, schwer 2)
 #   über alle Aufgaben; außerhalb gibt es einen Hinweis.
 # --nicht-in: Steht eine Aufgabe in einer passenden Klausurliste oder
 #   Prüfungskategorie, ist das ein Fehler statt eines Hinweises ("." = alle).
@@ -145,11 +145,12 @@ if (is.unsorted(ist_offen)) fehler <- c(fehler, "Offene Fragen müssen am Ende d
 cat(length(pfade), "Aufgaben, davon", sum(ist_offen), "offen\n\nAbschnitt x Schwierigkeit:\n")
 print(table(factor(struktur$abschnitt, unique(struktur$abschnitt)), stufe))
 mittel <- mean(STUFEN[stufe], na.rm = TRUE)
-cat(sprintf("\nSchwierigkeit im Mittel: %.2f (leicht 0, mittel 1, schwer 2; Ziel %.1f bis %.1f)\n", mittel, ziel[1], ziel[2]))
+cat(sprintf("\nSchwierigkeit im Mittel: %.2f (trivial und leicht 0, mittel 1, schwer 2; Ziel %.1f bis %.1f)\n", mittel, ziel[1], ziel[2]))
 if (any(stufe == "?")) cat("Ohne Einstufung, nicht mitgezählt:", sum(stufe == "?"), "\n")
 if (!is.nan(mittel) && (mittel < ziel[1] || mittel > ziel[2])) {
-  hinweise <- c(hinweise, sprintf("Schwierigkeit %.2f liegt außerhalb von %.1f bis %.1f; für %.1f braucht es ohne triviale Aufgaben mindestens %d schwere",
-    mittel, ziel[1], ziel[2], ziel[1], ceiling(round((ziel[1] - 1) * length(pfade), 6))))
+  hinweise <- c(hinweise, sprintf("Schwierigkeit %.2f liegt außerhalb von %.1f bis %.1f; für %.1f braucht es bei %d trivialen/leichten Aufgaben mindestens %d schwere",
+    mittel, ziel[1], ziel[2], ziel[1], sum(stufe %in% c("trivial", "leicht")),
+    ceiling(round((ziel[1] - 1) * length(pfade), 6)) + sum(stufe %in% c("trivial", "leicht"))))
 }
 cat("\nHINWEISE:", length(hinweise), "\n")
 if (length(hinweise)) cat(paste0("  ", hinweise, "\n"), sep = "")

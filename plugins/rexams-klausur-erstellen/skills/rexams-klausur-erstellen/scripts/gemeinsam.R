@@ -234,8 +234,8 @@ kurzantwort <- function(m) {
   if (m$type == "num" && !is.na(tol) && tol > 0) paste0(s, " (± ", format(tol, scientific = FALSE), ")") else s
 }
 
-# Schwierigkeit als Zahl: leicht (trivial) 0, mittel (normal) 1, schwer 2
-STUFEN <- c(trivial = 0, normal = 1, schwer = 2)
+# Schwierigkeit als Zahl: trivial und leicht 0, mittel (normal) 1, schwer 2
+STUFEN <- c(trivial = 0, leicht = 0, normal = 1, schwer = 2)
 stufen_lesen <- function(pfade, tab) {
   s <- tab$schwierigkeit[match(klausur_pfad_kurz(pfade), tab$pfad)]
   ifelse(is.na(s), "?", ifelse(s == "", "normal", s))
