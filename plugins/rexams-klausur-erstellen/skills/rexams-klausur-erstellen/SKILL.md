@@ -38,7 +38,7 @@ bevor du Aufgaben suchst. Bei Änderungen an einer bestehenden Klausur entfällt
 | Merkmal | Default |
 |---|---|
 | Titel | „Start:Bayes!“; bei anderem Stoff Name des Ordners/Repos (siehe unten); immer nachfragen |
-| Stoff | „Start Bayes“: alle Kapitel außer Organisatorischem und Anhang; ebenso wählbar: „Statistik1“ |
+| Stoff | „Start Bayes“: alle Kapitel außer Organisatorischem und Anhang, ohne Themen mit „Vertiefung“; ebenso wählbar: „Statistik1“ |
 | Aufgaben | ca. 24 bei 60 Minuten (2.5 Minuten je Aufgabe; bei anderer Zeit entsprechend) |
 | Verteilung | frei; gleichmäßig über die Kapitel ist erlaubt, aber kein Muss |
 | Aufgabentypen | ca. 2 offene Fragen mit kurzer Antwort (z. B. eine Zahl, wie `krebs1`), sonst Single-Choice |
@@ -134,6 +134,13 @@ Achte auf:
 
 - **Richtigkeit:** Löse sie selbst. Genau eine Option ist richtig, die anderen sind wirklich falsch.
 - **Stoffbezug:** Das Konzept kommt im Buchkapitel vor, mit derselben Notation.
+- **Keine Vertiefung:** Alle im Buch mit „Vertiefung“ gekennzeichneten Themen sind **nicht** prüfungsrelevant
+  (Vorgabe des Nutzers), auch nicht als Reserve. Das gilt für den ganzen Abschnitt samt Unterabschnitten, auch
+  wenn er per `{{< include children/… >}}` eingebunden ist, und für Kapitel, die in der `_quarto.yml`
+  auskommentiert sind. Steht ein Konzept auch im normalen Text, darf es vorkommen. `kandidaten.R` erkennt
+  Vertiefungen nicht: Suche das Konzept jeder Aufgabe im Buch, besonders bei Aufgaben ohne Kapitel
+  (`grep -rniE '^#+ .*vertiefung|nicht prüfungsrelevant' <Buch>/*.qmd <Buch>/children`). Beispiel: die PPV
+  (Posteriori-Prädiktiv-Verteilung) in Start:Bayes.
 - **Unabhängigkeit:** Keine Aufgabe verrät die Antwort einer anderen; keine zwei prüfen dasselbe.
 - **Ohne Computer lösbar** (Default, gilt auch für offene Fragen): Papier, Stift und Taschenrechner genügen, in
   der üblichen Zeit je Aufgabe. Aufgaben mit langen Datentabellen (Richtwert: mehr als 10 Zeilen) scheiden aus,
