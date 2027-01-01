@@ -37,7 +37,7 @@ bevor du Aufgaben suchst. Bei Änderungen an einer bestehenden Klausur entfällt
 
 | Merkmal | Default |
 |---|---|
-| Titel | „Start:Bayes!“; bei anderem Stoff Name des Ordners/Repos (siehe unten); immer nachfragen |
+| Titel | Name und Semester der Prüfung, z. B. „Start:Bayes!, WiSe 26/27“; bei anderem Stoff Name des Ordners/Repos (siehe unten); immer nachfragen |
 | Stoff | „Start Bayes“: alle Kapitel außer Organisatorischem und Anhang, ohne Themen mit „Vertiefung“; ebenso wählbar: „Statistik1“ |
 | Aufgaben | ca. 24 bei 60 Minuten (2.5 Minuten je Aufgabe; bei anderer Zeit entsprechend) |
 | Verteilung | frei; gleichmäßig über die Kapitel ist erlaubt, aber kein Muss |
@@ -55,13 +55,26 @@ Austeilplan besetzte Reihen und Plätze je Reihe (das hat Zeit bis Abschnitt 5).
 **8 Stellen** (`--reglength=8`, Standard aller Skripte); nicht nachfragen, nur auf Ansage ändern. Sie muss
 zur Studierendenliste passen, sonst wird bei der Auswertung niemand zugeordnet.
 
-**Titel:** Er steht auf dem Deckblatt und in der Kopfzeile jeder Seite. Schlage einen konkreten Titel vor und
-frage, ob er passt; hat der Nutzer ihn schon genannt, gilt seiner. Der Vorschlag ist „Start:Bayes!“, wenn der
+**Titel:** Er steht auf dem Deckblatt und in der Kopfzeile jeder Seite. Er besteht aus Name und
+Semester, getrennt durch ein Komma: „Start:Bayes!, WiSe 26/27“. Schlage einen konkreten Titel vor und
+frage, ob er passt; hat der Nutzer einen Namen schon genannt, gilt seiner. Der vorgeschlagene Name ist „Start:Bayes!“, wenn der
 Stoff „Start Bayes“ ist oder nichts anderes genannt wurde. Sonst ist es der Name des Ordners oder Repos, aus
 dem der Stoff kommt, ohne führende Nummer und lesbar geschrieben (`01_statistik1` → „Statistik1“). Zusätze
-wie „Probeklausur“ oder das Semester nur auf Wunsch. Bestätigt der Nutzer die Defaults, ohne den Titel zu
+wie „Probeklausur“ nur auf Wunsch. Bestätigt der Nutzer die Defaults, ohne den Titel zu
 erwähnen, gilt der Vorschlag. Übergib den Titel beim Rendern immer mit `--titel='…'`: Ohne die Option druckt das
 Skript den Dateinamen der Liste aufs Deckblatt.
+
+**Semester im Titel:** Es steht immer dabei, auch wenn der Nutzer nur einen Namen nennt; weglassen nur auf
+ausdrücklichen Wunsch. Maßgeblich ist das Semester, in dem die Prüfung stattfindet, also das Klausurdatum, nicht
+das heutige Datum und nicht das Semester der Lehrveranstaltung (wichtig bei Nachklausuren):
+
+| Klausurdatum | Semester | Beispiel |
+|---|---|---|
+| 1. Oktober bis 14. März | `WiSe JJ/JJ` | 2026-12-10 und 2027-01-28 → „WiSe 26/27“ |
+| 15. März bis 30. September | `SoSe JJ` | 2027-07-12 → „SoSe 27“ |
+
+Fehlt das Datum noch, zeige den Titel mit Platzhalter („Start:Bayes!, <Semester>“) und setze das Semester ein,
+sobald es feststeht. Ändert sich das Datum, prüfe das Semester im Titel neu.
 
 Stoff als Pfad: „Start Bayes“ ist `04_start-bayes`, „Statistik1“ ist `01_statistik1`, beide neben `REPO`.
 Die Kapitel liest `--stoff` aus der `_quarto.yml`, dort auskommentierte Kapitel gehören nicht dazu. Nenne
@@ -218,7 +231,7 @@ Lege `KLAUSUR/<name>.txt` an, die offenen Fragen in einem eigenen Abschnitt am E
 `REPO/klausuren/vorlage.txt`. Vorhandene Listen nicht überschreiben. Aufbau:
 
 ```text
-# Klausur Start:Bayes!, Sommersemester 2027
+# Klausur Start:Bayes!, SoSe 27
 #
 # Stoff, Zahl der Aufgaben, Hilfsmittel, Schwierigkeitsmischung, was bewusst fehlt.
 
@@ -266,7 +279,7 @@ diese Fassung bereits gedruckt oder verteilt wurde, und friere sie im Zweifel zu
 
 Sieh dir danach die PDFs wirklich an (`pdftoppm -r 70 -png`, dann die Bilder lesen):
 
-- Deckblatt: Titel, Datum, 8 Stellen der Matrikelnummer. Bearbeitungszeit und Hilfsmittel druckt
+- Deckblatt: Titel mit Semester passend zum Datum, Datum, 8 Stellen der Matrikelnummer. Bearbeitungszeit und Hilfsmittel druckt
   `klausur_pdf.R` nicht: dem Nutzer sagen, dass er sie ansagen oder auf ein Beiblatt setzen muss
 - Abbildungen und Tabellen stehen bei ihrer Aufgabe, nichts läuft über den Rand
 - keine Aufgabe ist ungünstig über Seiten zerrissen
